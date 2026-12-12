@@ -4,7 +4,7 @@ SRCDIR = .
 TESTDIR = test
 BINDIR = bin
 VALFLAGS = -s --track-origins=yes --time-stamp=yes
-LOGDIR = ./logs
+LOGDIR = ./log
 LOGFILE = $(LOGDIR)/debug.log
 
 .PHONY: clean
