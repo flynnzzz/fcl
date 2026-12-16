@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define AR_DEBUG_LOG
 typedef struct person_t {
   const char *name, *surname;
   char id[9];
@@ -23,11 +22,11 @@ static inline void print_person(const Person p) {
   printf("%s %s: salary %.2f\n", p.name, p.surname, p.salary);
 }
 
-ar_init_glob(Glob, KB(1));
+ar_init_glob(Glob, KiB(1));
 
 testcase(
   arena_global_init,
-  assert(Glob.capacity == 1000);
+  assert(Glob.capacity == KiB(1));
   assert(Glob.offset == 0);
 )
 
@@ -52,15 +51,15 @@ testcase(
 testcase(
   arena_stack_init,
   Arena stck;
-  ar_init(stck, KB(2));
-  assert(stck.capacity == 2000);
+  ar_init(stck, KiB(2));
+  assert(stck.capacity == KiB(2));
   assert(stck.offset == 0);
 )
 
 testcase(
   arena_stack_alloc,
   Arena stck;
-  ar_init(stck, KB(2));
+  ar_init(stck, KiB(2));
 
   int *d = ar_alloc(&stck, 1, int);
   assert(stck.offset == 4);
@@ -80,8 +79,8 @@ testcase(
 
 testcase(
   arena_dyn_init,
-  Arena *dyn = ar_dynit(MB(1));
-  assert(dyn->capacity == 1000000);
+  Arena *dyn = ar_dynit(MiB(1));
+  assert(dyn->capacity == MiB(1));
   assert(dyn->offset == 0);
 
   ar_destroy(dyn);
@@ -89,8 +88,7 @@ testcase(
 
 testcase(
   arena_dyn_alloc,
-  Arena *dyn = ar_dynit(KB(1));
-  // assert(dyn->capacity == 1000000);
+  Arena *dyn = ar_dynit(KiB(1));
   assert(dyn->offset == 0);
 
   int *a = ar_alloc(dyn, 1, int);
@@ -114,7 +112,7 @@ testcase(
 testcase(
   struct_alloc,
   Arena stack;
-  ar_init(stack, MB(1));
+  ar_init(stack, MiB(1));
 
   int *i1 = ar_alloc(&stack, 1, int);
   assert(stack.offset == sizeof(int));
@@ -165,7 +163,7 @@ testcase(
 testcase(
   various_allocs,
   Arena stack;
-  ar_init(stack, KB(1));
+  ar_init(stack, KiB(1));
 
   int *i1 = ar_alloc(&stack, 1, int);
   *i1 = 100;
@@ -222,13 +220,13 @@ testcase(
 testcase(
   arena_destroy,
   Arena a;
-  ar_init(a, KB(1));
+  ar_init(a, KiB(1));
   ar_alloc(&a, 10, int);
   assert(ar_destroy(&a) == ARENA_FAIL);
 
-  Arena * b = ar_dynit(KB(1));
+  Arena * b = ar_dynit(KiB(1));
   assert(ar_destroy(b) == ARENA_OK);
-  b = ar_dynit(KB(1));
+  b = ar_dynit(KiB(1));
   ar_alloc(b, 10, double);
   ar_alloc(b, 7, long);
   ar_alloc(b, 11, unsigned);
@@ -238,7 +236,7 @@ testcase(
 testcase(
   arena_raw_allocation,
   Arena a;
-  ar_init(a, KB(1));
+  ar_init(a, KiB(1));
   ar_alloc_raw(&a, 10);
   assert(a.offset == 10);
   ar_alloc_raw(&a, 10);
@@ -253,7 +251,7 @@ testcase(
 testcase(
   arena_rewind,
   Arena a;
-  ar_init(a, KB(1));
+  ar_init(a, KiB(1));
   ar_alloc_raw(&a, 500);
   assert(a.offset == 500);
   ar_rewind(&a, 250);
@@ -268,7 +266,7 @@ testcase(
 testcase(
   arena_clear,
   Arena a;
-  ar_init(a, KB(1));
+  ar_init(a, KiB(1));
   ar_alloc(&a, 100, int);
 
   ar_clear(&a);
