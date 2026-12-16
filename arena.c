@@ -76,7 +76,7 @@ static inline void print_schema(Schema s) {
 
 int main() {
   Arena arena;
-  ar_init(arena, MB(1));
+  ar_init(arena, MiB(1));
 
   Schema data[ARRAY_SIZE];
   for (int i = 0; i < ARRAY_SIZE; i++) {
@@ -87,7 +87,7 @@ int main() {
   print_schema(data[90]);
   ar_print(arena);
 
-  ar_rewind(&arena, KB(10));
+  ar_rewind(&arena, KiB(10));
   puts("\nRewinding 10 KB:");
   ar_print(arena);
 
