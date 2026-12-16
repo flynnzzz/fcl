@@ -10,6 +10,7 @@
 
 #include <stdalign.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,8 +63,8 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  static byte __fcul_glob_pool_##arena[cap] = {0};                               \
-  static Arena arena = {._pool = __fcul_glob_pool_##arena,                       \
+  static byte __fcul_glob_pool_##arena[cap] = {0};                             \
+  static Arena arena = {._pool = __fcul_glob_pool_##arena,                     \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
                         .dynamic = false}
@@ -76,9 +77,9 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  byte __fcul_local_pool_##arena[cap] = {0};                                     \
+  byte __fcul_local_pool_##arena[cap] = {0};                                   \
   arena = (Arena) {                                                            \
-    ._pool = __fcul_local_pool_##arena, .capacity = cap, .offset = 0,            \
+    ._pool = __fcul_local_pool_##arena, .capacity = cap, .offset = 0,          \
     .dynamic = false                                                           \
   }
 
@@ -231,6 +232,40 @@ static inline void ar_print(const Arena arena) {
     }
   }
   puts("");
+}
+
+#ifndef FCUL_ALLOCATOR
+#define FCUL_ALLOCATOR
+
+typedef struct fcul_allocator {
+  void* contex;
+  void *(*alloc)(void* contex, size_t size);
+  int (*free)(void* contex, void *ptr);
+  int (*clear)(void* contex);
+} Allocator;
+
+#endif
+
+static void* arH_allocator_alloc(void* contex, size_t size) {
+  return ar_alloc_raw(contex, size);
+}
+
+static inline int arH_allocator_free(void* contex, void* ptr) {
+  arH_log("invalid operation");
+  return ARENA_FAIL;
+}
+
+static int arH_allocator_clear(void* contex) {
+  return ar_clear(contex);
+}
+
+Allocator ar_init_allocator(Arena* contex) {
+  return (Allocator){
+    .contex = contex,
+    .alloc = arH_allocator_alloc,
+    .free = arH_allocator_free,
+    .clear = arH_allocator_clear
+  };
 }
 
 #endif // FCUL_ARENA_H

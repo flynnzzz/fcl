@@ -270,11 +270,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
    *                                                                           \
-   * Returns `ARRAYLIST_SIZEFAIL` in case of failure or item not found.               \
+   * Returns `ARRAYLIST_SIZEFAIL` in case of failure or item not found.        \
    */                                                                          \
   static size_t al_contains_##name(T array[], const T item,                    \
                                    int (*cmp)(const T a, const T b)) {         \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);                         \
+    alH_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);                  \
                                                                                \
     size_t length = al_length(array);                                          \
     for (size_t i = 0; i < length; i++) {                                      \
@@ -284,25 +284,25 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
         return i;                                                              \
       }                                                                        \
     }                                                                          \
-    return ARRAYLIST_SIZEFAIL;                                                        \
+    return ARRAYLIST_SIZEFAIL;                                                 \
   }                                                                            \
                                                                                \
   /*                                                                           \
    * Remove and returns the item at the specified `index`.                     \
    *                                                                           \
-   * Returns `ARRAYLIST_TYPEFAIL(T)` if no item was found or in case an error was     \
-   * encountered.                                                              \
+   * Returns `ARRAYLIST_TYPEFAIL(T)` if no item was found or in                \
+   * case an error was encountered.                                            \
    */                                                                          \
   static inline T al_rmat_##name(T array[], size_t index, int *code) {         \
     if (array == NULL || code == NULL) {                                       \
       alH_log("NULL pointer");                                                 \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     if (index >= al_length(array)) {                                           \
       alH_log("`index` exceeds array length");                                 \
       *code = ARRAYLIST_FAIL;                                                  \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     T removed = array[index];                                                  \
@@ -322,20 +322,20 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
    *                                                                           \
-   * Returns `ARRAYLIST_TYPEFAIL(T)` if no item was found or in case an error was     \
-   * encountered.                                                              \
+   * Returns `ARRAYLIST_TYPEFAIL(T)` if no item was                            \
+   * found or in case an error was encountered.                                \
    */                                                                          \
   static T al_rm_##name(T array[], const T item,                               \
                         int (*cmp)(const T a, const T b), int *code) {         \
     if (array == NULL || code == NULL) {                                       \
       alH_log("NULL pointer");                                                 \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     size_t index = al_contains_##name(array, item, cmp);                       \
-    if (index == ARRAYLIST_SIZEFAIL) {                                                \
+    if (index == ARRAYLIST_SIZEFAIL) {                                         \
       *code = ARRAYLIST_FAIL;                                                  \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     *code = ARRAYLIST_OK;                                                      \
@@ -385,17 +385,17 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Remove and returns last item in the arraylist.                            \
    *                                                                           \
-   * Returns `ARRAYLIST_TYPEFAIL(T)` in case of error.                                \
+   * Returns `ARRAYLIST_TYPEFAIL(T)` in case of error.                         \
    */                                                                          \
   static inline T al_pop_##name(T array[], int *code) {                        \
     if (array == NULL || code == NULL) {                                       \
       alH_log("NULL pointer");                                                 \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
     if (al_length(array) == 0) {                                               \
       alH_log("array is empty");                                               \
       *code = ARRAYLIST_FAIL;                                                  \
-      return ARRAYLIST_TYPEFAIL(T);                                                   \
+      return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     *code = ARRAYLIST_OK;                                                      \
@@ -407,7 +407,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Callback `int to_string(char* buf, size_t size, const T item)` should     \
    * write the string representation of a single item (max size                \
-   * `ARRAYLIST_PRINTBUF`) to the buffer `buf`.                                                          \
+   * `ARRAYLIST_PRINTBUF`) to the buffer `buf`.                                \
    *                                                                           \
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
