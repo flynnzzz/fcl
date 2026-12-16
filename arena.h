@@ -239,27 +239,31 @@ static inline void ar_print(const Arena arena) {
 
 typedef struct fcul_allocator {
   void* contex;
-  void *(*alloc)(void* contex, size_t size);
-  int (*free)(void* contex, void *ptr);
-  int (*clear)(void* contex);
+  void *(*alloc)(struct fcul_allocator *self, size_t size);
+  int (*free)(struct fcul_allocator* self, void *ptr);
+  int (*clear)(struct fcul_allocator* self);
 } Allocator;
 
 #endif
 
-static void* arH_allocator_alloc(void* contex, size_t size) {
-  return ar_alloc_raw(contex, size);
+static void* arH_allocator_alloc(Allocator* self, size_t size) {
+  return ar_alloc_raw(self->contex, size);
 }
 
-static inline int arH_allocator_free(void* contex, void* ptr) {
-  arH_log("invalid operation");
+static inline int arH_allocator_free(Allocator* self, void* ptr) {
+  /* [[ unused ]] */
+  (void)self;
+  (void)ptr;
+
+  arH_log("no op");
   return ARENA_FAIL;
 }
 
-static int arH_allocator_clear(void* contex) {
-  return ar_clear(contex);
+static int arH_allocator_clear(Allocator* self) {
+  return ar_clear(self->contex);
 }
 
-Allocator ar_init_allocator(Arena* contex) {
+Allocator ar_new_allocator(Arena* contex) {
   return (Allocator){
     .contex = contex,
     .alloc = arH_allocator_alloc,
