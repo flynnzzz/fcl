@@ -215,8 +215,9 @@ static inline void ar_print(const Arena arena) {
   const size_t scaled_offset = div == 0 ? 0 : arena.offset / div;
 
   printf("Used space: %.3f KB\n", arena.offset / (float)KiB(1));
+
   printf("Remaining capacity: %.3f KB\n\n",
-         (arena.capacity - arena.offset) / (float)KiB(1));
+        (arena.capacity - arena.offset) / (float)KiB(1));
 
   size_t k = 0;
   for (size_t i = 0; i < rows; i++) {
@@ -237,20 +238,42 @@ static inline void ar_print(const Arena arena) {
 #ifndef FCUL_ALLOCATOR
 #define FCUL_ALLOCATOR
 
-typedef struct fcul_allocator {
+/*
+ * Allocator interface.
+ *
+ * Members:
+ *
+ * - `contex`: 
+ *    Could be a block of memory or a struct pointer, 
+ *    how it's utilized is completely up to the user.
+ *
+ * - `alloc`: 
+ *    Basic allocator function.
+ *
+ * - `free`: 
+ *    Basic free function.
+ *
+ * - `clear`: 
+ *    Function that clears `contex`.
+ */
+typedef struct fcul_alctr {
   void* contex;
-  void *(*alloc)(struct fcul_allocator *self, size_t size);
-  int (*free)(struct fcul_allocator* self, void *ptr);
-  int (*clear)(struct fcul_allocator* self);
+  void *(*alloc)(struct fcul_alctr *self, size_t size);
+  int (*free)(struct fcul_alctr* self, void *ptr);
+  int (*clear)(struct fcul_alctr* self);
 } Allocator;
 
 #endif
 
-static void* arH_allocator_alloc(Allocator* self, size_t size) {
+static inline void* arH_allocator_alloc(Allocator* self, size_t size) {
+  arH_nullguard(self, "NULL pointer", NULL);
   return ar_alloc_raw(self->contex, size);
 }
 
-static inline int arH_allocator_free(Allocator* self, void* ptr) {
+static int arH_allocator_free(Allocator* self, void* ptr) {
+  arH_nullguard(self, "NULL pointer", ARENA_FAIL);
+  arH_nullguard(ptr, "NULL pointer", ARENA_FAIL);
+
   /* [[ unused ]] */
   (void)self;
   (void)ptr;
@@ -259,13 +282,18 @@ static inline int arH_allocator_free(Allocator* self, void* ptr) {
   return ARENA_FAIL;
 }
 
-static int arH_allocator_clear(Allocator* self) {
+static inline int arH_allocator_clear(Allocator* self) {
+  arH_nullguard(self, "NULL pointer", ARENA_FAIL);
   return ar_clear(self->contex);
 }
 
-Allocator ar_new_allocator(Arena* contex) {
+/*
+ * Returns an arena `Allocator` with the provided
+ * `Arena` as context.
+ */
+Allocator ar_new_allocator(Arena* arena) {
   return (Allocator){
-    .contex = contex,
+    .contex = arena,
     .alloc = arH_allocator_alloc,
     .free = arH_allocator_free,
     .clear = arH_allocator_clear
