@@ -61,13 +61,23 @@ static inline uptr arH_align(uptr current, uptr alignment) {
 }
 
 /*
+ * Calculates the default alignment for a generic 
+ * memory block of `size`.
+ */
+static inline size_t arH_def_align(size_t size) {
+  if (size == 0) return 1;
+  return size & (~size + 1);
+}
+
+
+/*
  * Initialize an `arena: Arena` variable in global scope
  *
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  static byte __fcl_glob_pool_##arena[cap] = {0};                             \
-  static Arena arena = {._pool = __fcl_glob_pool_##arena,                     \
+  static byte __fcl_glob_pool_##arena[cap] = {0};                              \
+  static Arena arena = {._pool = __fcl_glob_pool_##arena,                      \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
                         .dynamic = false}
@@ -157,13 +167,13 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 }
 
 /*
- * Allocate `n` bytes with maximum alignment.
- * NOTE: improvable
+ * Allocate `n` bytes with alignment calculated
+ * based on the requested size.
  *
  * Returns `NULL` on failure.
  */
 static inline void *ar_malloc(Arena* arena, size_t n) {
-  return ar_aligned_alloc(arena, n, alignof(max_align_t));
+  return ar_aligned_alloc(arena, n, arH_def_align(n));
 }
 
 /*
@@ -171,14 +181,16 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
  *
  * Returns `NULL` on failure.
  */
-#define ar_talloc(arena, T) ((sizeof(T) >= ARENA_MAXSIZE) ? NULL : ar_aligned_alloc(arena, sizeof(T), alignof(T)))
+#define ar_talloc(arena, T) \
+  ((sizeof(T) >= ARENA_MAXSIZE) ? NULL : ar_aligned_alloc(arena, sizeof(T), alignof(T)))
 
 /*
  * Allocate a array of length `n`.
  *
  * Returns `NULL` on failure.
  */
-#define ar_taralloc(arena, n, T) ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
+#define ar_taralloc(arena, n, T) \
+  ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
 
 /*
  * Clear `n` bytes from `arena`.
