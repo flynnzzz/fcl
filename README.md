@@ -11,10 +11,10 @@ Generic, type safe and non-owning dynamic arrays.
 
 #### Quickstart
 
-- al_create_*() -> Creates a dynamic array of the specified size. Arraylist constructor.
-- al_push_*() -> Appends an item to the tail an array.
-- al_rmat_*() -> Removes item at the specified index.
-- al_free() -> Frees an arraylist and it's contents. Arraylist destructor.
+- `al_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
+- `al_push_*()` -> Appends an item to the tail an array.
+- `al_rmat_*()` -> Removes item at the specified index.
+- `al_free()` -> Frees an arraylist and it's contents. Arraylist destructor.
 
 All normal array operations are allowed as `arraylists` are indistinguishable from native arrays.
 
@@ -23,8 +23,8 @@ All normal array operations are allowed as `arraylists` are indistinguishable fr
 Bump allocator, allows both static and dynamic allocations.
 
 - `Arena` -> The `Arena` object. Created by `ar_init()`, `ar_dyinit()` and `ar_init_glob()`.
-- ar_init() -> Initialize an `Arena` on the stack. `Arena` static constructor.
-- ar_dyinit() -> Initialize an `Arena` on the heap. `Arena` dynamic constructor.
-- ar_alloc() -> Allocate a number items of the specified type on an `Arena`, with automatic alignment. Allocator function.
-- ar_clear() -> Frees an `Arena`'s memory pool.
-- ar_destroy() -> Frees a dynamically allocated `Arena` structure from memory. `Arena` destructor.
+- `ar_init()` -> Initialize an `Arena` on the stack. `Arena` static constructor.
+- `ar_dyinit()` -> Initialize an `Arena` on the heap. `Arena` dynamic constructor.
+- `ar_alloc()` -> Allocate a number items of the specified type on an `Arena`, with automatic alignment. Allocator function.
+- `ar_clear()` -> Frees an `Arena`'s memory pool.
+- `ar_destroy()` -> Frees a dynamically allocated `Arena` structure from memory. `Arena` destructor.
