@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Wno-unused-function -std=c99
+CFLAGS = -Wall -Wextra -Wno-unused-function -std=c11
 SRCDIR = .
 TESTDIR = test
 BINDIR = bin

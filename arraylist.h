@@ -4,10 +4,9 @@
  * Dynamic array interface.
  *
  * This implementation makes use of the `hidden header` method by
- * storing metadata in the memory block right before the the first item.
- * Hence, is strongly discouraged to use functions from this module for anything
- * but arraylists allocated with the provided constructors, or else *undefined
- * behaviour* will occur.
+ * storing metadata in a memory block right before the the first item.
+ * Hence, using functions from this module for anything but arraylists allocated
+ * with the provided constructors will cause *undefined behaviour*.
  *
  * The API Achieves generics like behaviour through the use of token pasting by
  * macros, it exchanges code length for simplicity and compile time type
@@ -30,7 +29,7 @@
  * possible representable number by that type:
  *
  * `size_t` failure indicator:
- * - ARRAYLIST_SIZEFAIL (varies by architecture)
+ * - ARRAYLIST_SIZEFAIL
  *
  */
 

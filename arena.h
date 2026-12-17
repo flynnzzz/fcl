@@ -16,6 +16,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define FCL_ARENA_IMPL
+#ifdef FCL_ARENA_IMPL
+
 #define ARENA_FAIL 0
 #define ARENA_OK 1
 #define ARENA_MAXSIZE SIZE_MAX
@@ -95,7 +98,7 @@ static Arena *ar_dynit(size_t capacity) {
     return NULL;
   }
 
-  arena->_pool = (byte *)calloc(capacity, 1);
+  arena->_pool = (byte *)aligned_alloc(alignof(max_align_t), capacity);
   if (!arena->_pool) {
     arH_log("memory allocation failed");
     free(arena);
@@ -128,29 +131,11 @@ static inline int ar_destroy(Arena *arena) {
 }
 
 /*
- * Allocate `n` bytes from `arena` without alignment.
- *
- * Returns `NULL` on failure.
- */
-static void *ar_alloc_raw(Arena *arena, size_t n) {
-  arH_nullguard(arena, "NULL pointer", NULL);
-
-  if (arena->capacity - arena->offset < n) {
-    arH_log("maximum capacity reached");
-    return NULL;
-  }
-
-  size_t current = (size_t)(arena->_pool + arena->offset);
-  arena->offset += n;
-  return (void *)current;
-}
-
-/*
  * Allocate `n` bytes from `arena` with the provided `alignment`.
  *
  * Returns `NULL` on failure.
  */
-static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
+static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   arH_nullguard(arena, "NULL pointer", NULL);
 
   if (alignment == 0 || (alignment - 1) & alignment) {
@@ -172,11 +157,28 @@ static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
 }
 
 /*
- * Allocate `n` bytes from `arena` for type `T`.
+ * Allocate `n` bytes with maximum alignment.
+ * NOTE: improvable
  *
  * Returns `NULL` on failure.
  */
-#define ar_alloc(arena, n, T) ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_alloc_align(arena, (n) * sizeof(T), alignof(T)))
+static inline void *ar_malloc(Arena* arena, size_t n) {
+  return ar_aligned_alloc(arena, n, alignof(max_align_t));
+}
+
+/*
+ * Allocate an object of type `T`.
+ *
+ * Returns `NULL` on failure.
+ */
+#define ar_talloc(arena, T) ((sizeof(T) >= ARENA_MAXSIZE) ? NULL : ar_aligned_alloc(arena, sizeof(T), alignof(T)))
+
+/*
+ * Allocate a array of length `n`.
+ *
+ * Returns `NULL` on failure.
+ */
+#define ar_taralloc(arena, n, T) ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
 
 /*
  * Clear `n` bytes from `arena`.
@@ -267,7 +269,7 @@ typedef struct fcl_alctr {
 
 static inline void* arH_allocator_alloc(Allocator* self, size_t size) {
   arH_nullguard(self, "NULL pointer", NULL);
-  return ar_alloc_raw(self->contex, size);
+  return ar_malloc(self->contex, size);
 }
 
 static int arH_allocator_free(Allocator* self, void* ptr) {
@@ -284,6 +286,7 @@ static int arH_allocator_free(Allocator* self, void* ptr) {
 
 static inline int arH_allocator_clear(Allocator* self) {
   arH_nullguard(self, "NULL pointer", ARENA_FAIL);
+
   return ar_clear(self->contex);
 }
 
@@ -299,5 +302,7 @@ Allocator ar_new_allocator(Arena* arena) {
     .clear = arH_allocator_clear
   };
 }
+
+#endif  // FCL_ARENA_IMPL
 
 #endif // FCL_ARENA_H
