@@ -11,7 +11,7 @@ Generic, type safe and non-owning dynamic arrays.
 
 #### Quickstart
 
-- al_define() -> Define arraylist for the specified type. Generator macro.
+- `al_define()` -> Define arraylist for the specified type. Generator macro.
 - `al_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
 - `al_push_*()` -> Appends an item to the tail an array.
 - `al_rmat_*()` -> Removes item at the specified index.
@@ -29,7 +29,7 @@ All normal array operations are allowed as `arraylists` are indistinguishable fr
 
 al_define(int, int);
 
-int to_str_callback(char *buff, size_t size, const int item) {
+int to_str_callback(char *buff, size_t size, int item) {
   return snprintf(buff, size, "%d", item);
 }
 
