@@ -34,8 +34,8 @@
  *
  */
 
-#ifndef FCUL_ARRAYLIST_H
-#define FCUL_ARRAYLIST_H
+#ifndef FCL_ARRAYLIST_H
+#define FCL_ARRAYLIST_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -53,7 +53,7 @@
 #define ARRAYLIST_SIZEFAIL SIZE_MAX
 #define ARRAYLIST_TYPEFAIL(T) ((T){0})
 
-#ifdef FCUL_ARRAYLIST_IMPL
+#ifdef FCL_ARRAYLIST_IMPL
 
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
@@ -71,7 +71,7 @@
 #define alH_skiphead(head) ((void *)((al_head *)(head) + 1))
 #define alH_head(array) ((al_head *)(array) - 1)
 
-typedef struct fcul_al_head {
+typedef struct fcl_al_head {
   size_t length, capacity;
 } al_head;
 
@@ -497,6 +497,6 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     return ARRAYLIST_OK;                                                       \
   }
 
-#endif // FCUL_ARRAYLIST_IMPL
+#endif // FCL_ARRAYLIST_IMPL
 
-#endif // FCUL_ARRAYLIST_H
+#endif // FCL_ARRAYLIST_H

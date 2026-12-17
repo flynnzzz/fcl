@@ -1,5 +1,5 @@
-#ifndef FCUL_TEST_H
-#define FCUL_TEST_H
+#ifndef FCL_TEST_H
+#define FCL_TEST_H
 
 #include <assert.h>
 
@@ -23,4 +23,4 @@ int main() {\
   return 0;\
 }
 
-#endif // FCUL_TEST_H
+#endif // FCL_TEST_H

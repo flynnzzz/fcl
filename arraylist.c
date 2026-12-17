@@ -1,4 +1,4 @@
-#define FCUL_ARRAYLIST_IMPL
+#define FCL_ARRAYLIST_IMPL
 #include "arraylist.h"
 #include <stdio.h>
 

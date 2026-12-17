@@ -5,8 +5,8 @@
  *
  */
 
-#ifndef FCUL_ARENA_H
-#define FCUL_ARENA_H
+#ifndef FCL_ARENA_H
+#define FCL_ARENA_H
 
 #include <stdalign.h>
 #include <stdbool.h>
@@ -27,7 +27,7 @@
 typedef unsigned char byte;
 typedef uintptr_t uptr;
 
-typedef struct fcul_arena {
+typedef struct fcl_arena {
   byte *_pool;
   size_t offset, capacity;
   bool dynamic;
@@ -63,8 +63,8 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  static byte __fcul_glob_pool_##arena[cap] = {0};                             \
-  static Arena arena = {._pool = __fcul_glob_pool_##arena,                     \
+  static byte __fcl_glob_pool_##arena[cap] = {0};                             \
+  static Arena arena = {._pool = __fcl_glob_pool_##arena,                     \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
                         .dynamic = false}
@@ -77,9 +77,9 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  byte __fcul_local_pool_##arena[cap] = {0};                                   \
+  byte __fcl_local_pool_##arena[cap] = {0};                                   \
   arena = (Arena) {                                                            \
-    ._pool = __fcul_local_pool_##arena, .capacity = cap, .offset = 0,          \
+    ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,          \
     .dynamic = false                                                           \
   }
 
@@ -235,8 +235,8 @@ static inline void ar_print(const Arena arena) {
   puts("");
 }
 
-#ifndef FCUL_ALLOCATOR
-#define FCUL_ALLOCATOR
+#ifndef FCL_ALLOCATOR
+#define FCL_ALLOCATOR
 
 /*
  * Allocator interface.
@@ -256,11 +256,11 @@ static inline void ar_print(const Arena arena) {
  * - `clear`: 
  *    Function that clears `contex`.
  */
-typedef struct fcul_alctr {
+typedef struct fcl_alctr {
   void* contex;
-  void *(*alloc)(struct fcul_alctr *self, size_t size);
-  int (*free)(struct fcul_alctr* self, void *ptr);
-  int (*clear)(struct fcul_alctr* self);
+  void *(*alloc)(struct fcl_alctr *self, size_t size);
+  int (*free)(struct fcl_alctr* self, void *ptr);
+  int (*clear)(struct fcl_alctr* self);
 } Allocator;
 
 #endif
@@ -300,4 +300,4 @@ Allocator ar_new_allocator(Arena* arena) {
   };
 }
 
-#endif // FCUL_ARENA_H
+#endif // FCL_ARENA_H

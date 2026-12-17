@@ -5,7 +5,7 @@
  * Written with the help of a coding agent running locally.
  */
 
-#define FCUL_ARRAYLIST_IMPL
+#define FCL_ARRAYLIST_IMPL
 #include "../../arraylist.h"
 #include <assert.h>
 #include <stddef.h>

@@ -1,4 +1,4 @@
-# fcul: my own C utils library
+# FCL: my own C utils library
 
 Yet another C "standard library", developed for learning purposes as well as personal use.
 It is composed of single header `STB style` modules, each file is self sufficient as they need no external dependencies other than libc.
@@ -23,7 +23,7 @@ All normal array operations are allowed as `arraylists` are indistinguishable fr
 
 ```c
 
-#define FCUL_ARRAYLIST_IMPL
+#define FCL_ARRAYLIST_IMPL
 #include "arraylist.h"
 #include <stdio.h>
 
