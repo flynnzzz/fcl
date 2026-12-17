@@ -11,12 +11,41 @@ Generic, type safe and non-owning dynamic arrays.
 
 #### Quickstart
 
+- al_define() -> Define arraylist for the specified type. Generator macro.
 - `al_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
 - `al_push_*()` -> Appends an item to the tail an array.
 - `al_rmat_*()` -> Removes item at the specified index.
 - `al_free()` -> Frees an arraylist and it's contents. Arraylist destructor.
 
 All normal array operations are allowed as `arraylists` are indistinguishable from native arrays.
+
+#### Usage Example
+
+```c
+
+#define FCUL_ARRAYLIST_IMPL
+#include "arraylist.h"
+#include <stdio.h>
+
+al_define(int, int);
+
+int to_str_callback(char *buff, size_t size, const int item) {
+  return snprintf(buff, size, "%d", item);
+}
+
+int main() {
+  int *array = al_init_int();
+
+  for (int i = -3; i < 5; i++)
+    al_push_int(&array, i);
+
+  puts("-> int arraylist:");
+  al_print_int(array, to_str_callback);
+
+  al_free(array);
+  return 0;
+}
+```
 
 ### arena.h
 
