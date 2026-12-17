@@ -16,7 +16,7 @@ Generic, type safe and non-owning dynamic arrays.
 - al_rmat_*() -> Removes item at the specified index.
 - al_free() -> Frees an arraylist and it's contents. Arraylist destructor.
 
-All normal array operations are allowed as `arraylists` are indistinguishable from native ones.
+All normal array operations are allowed as `arraylists` are indistinguishable from native arrays.
 
 ### arena.h
 
