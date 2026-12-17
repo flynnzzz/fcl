@@ -22,6 +22,7 @@
 #define ARENA_FAIL 0
 #define ARENA_OK 1
 #define ARENA_MAXSIZE SIZE_MAX
+#define ARENA_GROWTH_FACTOR 2
 
 #define KiB(n) ((size_t)(n) << 10)
 #define MiB(n) ((size_t)(n) << 20)
@@ -76,7 +77,7 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  static byte __fcl_glob_pool_##arena[cap] = {0};                              \
+  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {0};        \
   static Arena arena = {._pool = __fcl_glob_pool_##arena,                      \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
@@ -90,9 +91,9 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  byte __fcl_local_pool_##arena[cap] = {0};                                   \
+  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {0};              \
   arena = (Arena) {                                                            \
-    ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,          \
+    ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,           \
     .dynamic = false                                                           \
   }
 
@@ -102,6 +103,9 @@ static inline size_t arH_def_align(size_t size) {
  * Returns `NULL` on failure.
  */
 static Arena *ar_dynit(size_t capacity) {
+  // WIP: still deciding whether or not `capacity` should be a multiple 
+  // of alignof(max_align_t) or not
+
   Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
     arH_log("arena allocation failed");
@@ -157,9 +161,35 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   uptr aligned = arH_align(current, alignment);
   size_t padding = (size_t)aligned - (size_t)current;
 
-  if (arena->capacity - arena->offset < padding + n) {
-    arH_log("maximum capacity reached");
-    return NULL;
+  bool no_space = 
+    arena->capacity - arena->offset < padding + n;
+
+  if (no_space) {
+    if (!arena->dynamic) {
+      arH_log("maximum capacity reached");
+      return NULL;
+    }
+
+    size_t new_cap = arena->capacity;
+    while (no_space) {
+      if (new_cap >= ARENA_MAXSIZE >> 1) {
+        arH_log("maximum capacity reached");
+        return NULL;
+      }
+      new_cap *= ARENA_GROWTH_FACTOR;
+      no_space = new_cap - arena->offset < padding + n;
+
+#ifdef AR_DEBUG_LOG
+      printf("new cap: %zu\n", new_cap);
+      printf("no space: %d\n", no_space);
+#endif
+    }
+
+    byte* new_pool = (byte*)aligned_alloc(alignof(max_align_t), new_cap);
+    memcpy(new_pool, arena->_pool, arena->capacity);
+    free(arena->_pool);
+    arena->_pool = new_pool;
+    arena->capacity = new_cap;
   }
 
   arena->offset += padding + n;
@@ -181,8 +211,7 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
  *
  * Returns `NULL` on failure.
  */
-#define ar_talloc(arena, T) \
-  ((sizeof(T) >= ARENA_MAXSIZE) ? NULL : ar_aligned_alloc(arena, sizeof(T), alignof(T)))
+#define ar_talloc(arena, T) (ar_aligned_alloc(arena, sizeof(T), alignof(T)))
 
 /*
  * Allocate a array of length `n`.

@@ -96,5 +96,11 @@ int main() {
   puts("\nClearing:");
   ar_print(arena);
 
+  Arena* dyn = ar_dynit(10);
+  ar_talloc(dyn, Schema);
+  printf("final cap: %zu\n", dyn->capacity);
+  printf("offset: %zu\n", dyn->offset);
+
+  ar_destroy(dyn);
   return 0;
 }
