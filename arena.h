@@ -103,8 +103,10 @@ static inline size_t arH_def_align(size_t size) {
  * Returns `NULL` on failure.
  */
 static Arena *ar_dynit(size_t capacity) {
-  // WIP: still deciding whether or not `capacity` should be a multiple 
-  // of alignof(max_align_t) or not
+  if (capacity >= ARENA_MAXSIZE) {
+    arH_log("cannot initialize over max capacity");
+    return NULL;
+  }
 
   Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
@@ -112,7 +114,7 @@ static Arena *ar_dynit(size_t capacity) {
     return NULL;
   }
 
-  arena->_pool = (byte *)aligned_alloc(alignof(max_align_t), capacity);
+  arena->_pool = (byte*)malloc(capacity);
   if (!arena->_pool) {
     arH_log("memory allocation failed");
     free(arena);
@@ -310,7 +312,7 @@ typedef struct fcl_alctr {
 
 static inline void* arH_allocator_alloc(Allocator* self, size_t size) {
   arH_nullguard(self, "NULL pointer", NULL);
-  return ar_malloc(self->contex, size);
+  return ar_malloc((Arena*)self->contex, size);
 }
 
 static int arH_allocator_free(Allocator* self, void* ptr) {
@@ -328,7 +330,7 @@ static int arH_allocator_free(Allocator* self, void* ptr) {
 static inline int arH_allocator_clear(Allocator* self) {
   arH_nullguard(self, "NULL pointer", ARENA_FAIL);
 
-  return ar_clear(self->contex);
+  return ar_clear((Arena*)self->contex);
 }
 
 /*
