@@ -55,9 +55,13 @@ int main() {
 }
 ```
 
+---
+
 ### arena.h
 
 Bump allocator, allows both static and dynamic allocations.
+
+#### Quickstart
 
 - `Arena` -> The `Arena` object. Created by `ar_init()`, `ar_dyinit()` and `ar_init_glob()`.
 - `ar_init()` -> Initialize a fixed size `Arena` on the stack. `Arena` static constructor.
