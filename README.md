@@ -1,3 +1,9 @@
+<br/>
+
+<div align="center">
+  <img src="./assets/IMG_0129.PNG" width="520" alt="FCL">
+</div>
+
 # FCL: my own C utils library
 
 Yet another C "standard library", developed for learning purposes as well as personal use.
