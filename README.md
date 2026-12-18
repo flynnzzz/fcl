@@ -4,6 +4,8 @@
   <img src="./assets/IMG_0129.PNG" width="520" alt="FCL">
 </div>
 
+<br>
+
 # FCL: my own C utils library
 
 Yet another C "standard library", developed for learning purposes as well as personal use.
@@ -58,8 +60,41 @@ int main() {
 Bump allocator, allows both static and dynamic allocations.
 
 - `Arena` -> The `Arena` object. Created by `ar_init()`, `ar_dyinit()` and `ar_init_glob()`.
-- `ar_init()` -> Initialize an `Arena` on the stack. `Arena` static constructor.
-- `ar_dyinit()` -> Initialize an `Arena` on the heap. `Arena` dynamic constructor.
+- `ar_init()` -> Initialize a fixed size `Arena` on the stack. `Arena` static constructor.
 - `ar_talloc()` -> Allocate an object of the specified type on an `Arena` with proper alignment. Allocator function.
+- `ar_dyinit()` -> Initialize a dynamic `Arena` on the heap. `Arena` dynamic constructor.
+- `ar_destroy()` -> Destroys a dynamically allocated `Arena` structure from memory. `Arena` destructor.
 - `ar_clear()` -> Frees an `Arena`'s memory pool.
-- `ar_destroy()` -> Frees a dynamically allocated `Arena` structure from memory. `Arena` destructor.
+
+#### Usage Example
+
+```c
+#include <string.h>
+#define FCL_ARENA_IMPL
+#include "arena.h"
+
+struct house_t {
+  const char* owner;
+  char id[8];
+  float volume, area;
+};
+
+int main() {
+  Arena arena;
+  ar_init(arena, KiB(1));
+
+  for (int i = 1; i < 10; i++) {
+    struct house_t* house =
+      ar_talloc(&arena, struct house_t);
+    house->owner = "Jimmy";
+    char id[8] = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
+    memcpy(house->id, id, 8);
+    house->volume = 10000;
+    house->area = 1000;
+  }
+
+  ar_print(arena);
+
+  return 0;
+}
+```
