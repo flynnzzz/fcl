@@ -123,7 +123,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   memset((char *)array + (start * size), c, (end - start) * size);
 }
 
-#define al_define(name, T)                                                     \
+#define ARRAYLIST_DEFINE(name, T)                                              \
                                                                                \
   /*                                                                           \
    * Allocate an empty arraylist of a specified `capacity`.                    \

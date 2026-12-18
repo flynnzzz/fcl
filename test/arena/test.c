@@ -1,3 +1,4 @@
+#define FCL_ARENA_IMPL
 #include "../../arena.h"
 #include "../../test.h"
 #include <assert.h>

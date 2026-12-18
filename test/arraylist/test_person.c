@@ -40,7 +40,7 @@ static Person people[] = {
     (Person){"foo", "bar", "49234412", 0, 0},
 };
 
-al_define(T, Person);
+ARRAYLIST_DEFINE(T, Person);
 
 static int err = 0;
 

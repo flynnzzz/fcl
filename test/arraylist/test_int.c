@@ -19,7 +19,7 @@
 
 typedef int T;
 
-al_define(T, int);
+ARRAYLIST_DEFINE(T, int);
 
 static int err = 0;
 

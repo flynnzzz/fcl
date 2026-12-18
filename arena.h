@@ -16,7 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FCL_ARENA_IMPL
 #ifdef FCL_ARENA_IMPL
 
 #define ARENA_FAIL 0

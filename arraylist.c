@@ -2,10 +2,10 @@
 #include "arraylist.h"
 #include <stdio.h>
 
-al_define(str, char *);
-al_define(char, char);
-al_define(int, int);
-al_define(void, void *);
+ARRAYLIST_DEFINE(str, char *);
+ARRAYLIST_DEFINE(char, char);
+ARRAYLIST_DEFINE(int, int);
+ARRAYLIST_DEFINE(void, void *);
 
 static inline int int_to_str(char *buff, size_t size, const int item) {
   return snprintf(buff, size, "%d", item);

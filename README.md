@@ -33,7 +33,7 @@ All normal array operations are allowed as `arraylists` are indistinguishable fr
 #include "arraylist.h"
 #include <stdio.h>
 
-al_define(int, int);
+ARRAYLIST_DEFINE(int, int);
 
 int to_str_callback(char *buff, size_t size, int item) {
   return snprintf(buff, size, "%d", item);
