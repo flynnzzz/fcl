@@ -33,8 +33,8 @@ typedef struct schemat {
 static Table make_table(Arena *arena, const char *name, char id[], const Date date) {
   Table t = (Table){.name = name, .creation_date = date};
   strncpy(t.id, id, 11);
-  t.rows = ar_taralloc(arena, 10, char *);
-  t.columns = ar_taralloc(arena, 10, char *);
+  t.rows = ar_ntalloc(arena, 10, char *);
+  t.columns = ar_ntalloc(arena, 10, char *);
   return t;
 }
 
@@ -48,7 +48,7 @@ static Schema make_schema(Arena *arena, const char *name, char id[],
   strncpy(new.id, id, 10);
   new.id[10] = '\0';
 
-  new.tables = ar_taralloc(arena, 10, Table);
+  new.tables = ar_ntalloc(arena, 10, Table);
   for (int i = 0; i < 10; i++) {
     new.tables[i] =
         make_table(arena, "New Table", "0987654321", (Date){2026, 1, 1});

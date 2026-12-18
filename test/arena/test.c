@@ -32,11 +32,11 @@ testcase(
 
 testcase(
   arena_global_alloc,
-  int *d = ar_taralloc(&Glob, 1, int);
+  int *d = ar_ntalloc(&Glob, 1, int);
   assert(Glob.offset == 4);
-  int *e = ar_taralloc(&Glob, 1, int);
+  int *e = ar_ntalloc(&Glob, 1, int);
   assert(Glob.offset == 8);
-  int *f = ar_taralloc(&Glob, 1, int);
+  int *f = ar_ntalloc(&Glob, 1, int);
   assert(Glob.offset == 12);
 
   *d = 40;
@@ -61,11 +61,11 @@ testcase(
   Arena stck;
   ar_init(stck, KiB(2));
 
-  int *d = ar_taralloc(&stck, 1, int);
+  int *d = ar_ntalloc(&stck, 1, int);
   assert(stck.offset == 4);
-  int *e = ar_taralloc(&stck, 1, int);
+  int *e = ar_ntalloc(&stck, 1, int);
   assert(stck.offset == 8);
-  int *f = ar_taralloc(&stck, 1, int);
+  int *f = ar_ntalloc(&stck, 1, int);
   assert(stck.offset == 12);
 
   *d = 40;
@@ -91,11 +91,11 @@ testcase(
   Arena *dyn = ar_dynit(KiB(1));
   assert(dyn->offset == 0);
 
-  int *a = ar_taralloc(dyn, 1, int);
+  int *a = ar_ntalloc(dyn, 1, int);
   assert(dyn->offset == 4);
-  int *b = ar_taralloc(dyn, 1, int);
+  int *b = ar_ntalloc(dyn, 1, int);
   assert(dyn->offset == 8);
-  int *c = ar_taralloc(dyn, 1, int);
+  int *c = ar_ntalloc(dyn, 1, int);
   assert(dyn->offset == 12);
 
   *a = 10;
@@ -114,31 +114,31 @@ testcase(
   Arena stack;
   ar_init(stack, MiB(1));
 
-  int *i1 = ar_taralloc(&stack, 1, int);
+  int *i1 = ar_ntalloc(&stack, 1, int);
   assert(stack.offset == sizeof(int));
 #ifdef AR_DEBUG_LOG
   printf("\noffset: %zu\n", stack.offset);
 #endif
 
-  Person *p1 = ar_taralloc(&stack, 1, Person);
+  Person *p1 = ar_ntalloc(&stack, 1, Person);
   assert(stack.offset >= sizeof(int) + sizeof(Person));
 #ifdef AR_DEBUG_LOG
   printf("offset: %zu\n", stack.offset);
 #endif
 
-  Person *p2 = ar_taralloc(&stack, 1, Person);
+  Person *p2 = ar_ntalloc(&stack, 1, Person);
   assert(stack.offset >= sizeof(int) + 2 * sizeof(Person));
 #ifdef AR_DEBUG_LOG
   printf("offset: %zu\n", stack.offset);
 #endif
 
-  const char *string = ar_taralloc(&stack, 201, char);
+  const char *string = ar_ntalloc(&stack, 201, char);
   assert(stack.offset >= sizeof(int) + 2 * sizeof(Person) + 201);
 #ifdef AR_DEBUG_LOG
   printf("offset: %zu\n", stack.offset);
 #endif
 
-  Person *p3 = ar_taralloc(&stack, 1, Person);
+  Person *p3 = ar_ntalloc(&stack, 1, Person);
   assert(stack.offset >= sizeof(int) + 3 * sizeof(Person) + 200);
 #ifdef AR_DEBUG_LOG
   printf("offset: %zu\n", stack.offset);
@@ -165,21 +165,21 @@ testcase(
   Arena stack;
   ar_init(stack, KiB(1));
 
-  int *i1 = ar_taralloc(&stack, 1, int);
+  int *i1 = ar_ntalloc(&stack, 1, int);
   *i1 = 100;
 #ifdef AR_DEBUG_LOG
   puts("\n1) int allocated");
   ar_print(stack);
 #endif
 
-  Person *p1 = ar_taralloc(&stack, 1, Person);
+  Person *p1 = ar_ntalloc(&stack, 1, Person);
   *p1 = make_person("mario", "mario");
 #ifdef AR_DEBUG_LOG
   puts("2) Person allocated");
   ar_print(stack);
 #endif
 
-  const char *string = ar_taralloc(&stack, 201, char);
+  const char *string = ar_ntalloc(&stack, 201, char);
   string = "";
   printf("%s", string);
 #ifdef AR_DEBUG_LOG
@@ -187,14 +187,14 @@ testcase(
   ar_print(stack);
 #endif
 
-  float *f1 = ar_taralloc(&stack, 1, float);
+  float *f1 = ar_ntalloc(&stack, 1, float);
   *f1 = 9.0f;
 #ifdef AR_DEBUG_LOG
   puts("\n4) float allocated");
   ar_print(stack);
 #endif
 
-  double *arr = ar_taralloc(&stack, 80, double);
+  double *arr = ar_ntalloc(&stack, 80, double);
 
   if (!arr) {
     puts("allocation failed");
@@ -208,7 +208,7 @@ testcase(
   ar_print(stack);
 #endif
 
-  uptr *ptr = ar_taralloc(&stack, 1, uptr);
+  uptr *ptr = ar_ntalloc(&stack, 1, uptr);
   *ptr = 1000L;
 
 #ifdef AR_DEBUG_LOG
@@ -221,15 +221,15 @@ testcase(
   arena_destroy,
   Arena a;
   ar_init(a, KiB(1));
-  ar_taralloc(&a, 10, int);
+  ar_ntalloc(&a, 10, int);
   assert(ar_destroy(&a) == ARENA_FAIL);
 
   Arena * b = ar_dynit(KiB(1));
   assert(ar_destroy(b) == ARENA_OK);
   b = ar_dynit(KiB(1));
-  ar_taralloc(b, 10, double);
-  ar_taralloc(b, 7, long);
-  ar_taralloc(b, 11, unsigned);
+  ar_ntalloc(b, 10, double);
+  ar_ntalloc(b, 7, long);
+  ar_ntalloc(b, 11, unsigned);
   assert(ar_destroy(b) == ARENA_OK);
 )
 
@@ -252,7 +252,7 @@ testcase(
   arena_clear,
   Arena a;
   ar_init(a, KiB(1));
-  ar_taralloc(&a, 100, int);
+  ar_ntalloc(&a, 100, int);
 
   ar_clear(&a);
   for (int i = 0; i < 1000; i++) {

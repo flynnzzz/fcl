@@ -53,7 +53,7 @@ typedef struct fcl_arena {
  *
  * Returns `NULL` on failure.
  */
-static inline uptr arH_align(uptr current, uptr alignment) {
+static inline uptr arH_align_up(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
     arH_log("alignment must be a power of two different than zero");
     return (uptr)NULL;
@@ -77,7 +77,7 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {0};        \
+  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {0};         \
   static Arena arena = {._pool = __fcl_glob_pool_##arena,                      \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
@@ -91,7 +91,7 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {0};              \
+  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {0};               \
   arena = (Arena) {                                                            \
     ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,           \
     .dynamic = false                                                           \
@@ -160,7 +160,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   }
 
   uptr current = (uptr)(arena->_pool + arena->offset);
-  uptr aligned = arH_align(current, alignment);
+  uptr aligned = arH_align_up(current, alignment);
   size_t padding = (size_t)aligned - (size_t)current;
 
   bool no_space = 
@@ -187,7 +187,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 #endif
     }
 
-    byte* new_pool = (byte*)aligned_alloc(alignof(max_align_t), new_cap);
+    byte* new_pool = (byte*)malloc(new_cap);
     memcpy(new_pool, arena->_pool, arena->capacity);
     free(arena->_pool);
     arena->_pool = new_pool;
@@ -216,11 +216,11 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
 #define ar_talloc(arena, T) (ar_aligned_alloc(arena, sizeof(T), alignof(T)))
 
 /*
- * Allocate a array of length `n`.
+ * Allocate array of length `n` for the specified type.
  *
  * Returns `NULL` on failure.
  */
-#define ar_taralloc(arena, n, T) \
+#define ar_ntalloc(arena, n, T) \
   ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
 
 /*
@@ -232,7 +232,6 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
  */
 static inline int ar_rewind(Arena *arena, size_t n) {
   arH_nullguard(arena, "NULL pointer", ARENA_FAIL);
-
   n = arena->offset < n ? arena->offset : n;
   memset(arena->_pool + arena->offset - n, 0, n);
   arena->offset -= n;
@@ -254,7 +253,7 @@ static inline int ar_clear(Arena *arena) {
 /*
  * Print a graphical representation of `arena` to the console.
  */
-static inline void ar_print(const Arena arena) {
+static void ar_print(const Arena arena) {
   const size_t rows = 23, cols = 33;
   const double div = arena.capacity / (double)(rows * cols);
   const size_t scaled_offset = div == 0 ? 0 : arena.offset / div;
@@ -286,25 +285,34 @@ static inline void ar_print(const Arena arena) {
 /*
  * Allocator interface.
  *
- * Members:
+ * Fields:
  *
  * - `contex`: 
  *    Could be a block of memory or a struct pointer, 
  *    how it's utilized is completely up to the user.
  *
  * - `alloc`: 
- *    Basic allocator function.
+ *    Allocator function.
  *
  * - `free`: 
- *    Basic free function.
+ *    Freeing function.
  *
  * - `clear`: 
  *    Function that clears `contex`.
  */
 typedef struct fcl_alctr {
   void* contex;
+/*
+ * Allocator function.
+ */
   void *(*alloc)(struct fcl_alctr *self, size_t size);
+/*
+ * Freeing function.
+ */
   int (*free)(struct fcl_alctr* self, void *ptr);
+/*
+ * Contex clearing function.
+ */
   int (*clear)(struct fcl_alctr* self);
 } Allocator;
 
@@ -329,7 +337,6 @@ static int arH_allocator_free(Allocator* self, void* ptr) {
 
 static inline int arH_allocator_clear(Allocator* self) {
   arH_nullguard(self, "NULL pointer", ARENA_FAIL);
-
   return ar_clear((Arena*)self->contex);
 }
 
@@ -337,7 +344,7 @@ static inline int arH_allocator_clear(Allocator* self) {
  * Returns an arena `Allocator` with the provided
  * `Arena` as context.
  */
-Allocator ar_new_allocator(Arena* arena) {
+static inline Allocator ar_new_allocator(Arena* arena) {
   return (Allocator){
     .contex = arena,
     .alloc = arH_allocator_alloc,
