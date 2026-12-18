@@ -263,7 +263,6 @@ testcase(
 
 testcase(
   arena_print,
-  puts("");
   Arena a, b, c, d;
   ar_init(a, 10);
   ar_malloc(&a, 10);
@@ -283,6 +282,39 @@ testcase(
 
 )
 
+testcase(
+  arena_grow,
+  Arena* a = ar_dynit(sizeof(int));
+  assert(a->capacity == sizeof(int));
+#ifdef AR_DEBUG_LOG
+  printf("\ncapacity: %zu\n", a->capacity);
+#endif
+
+  ar_talloc(a, int);
+  assert(a->capacity == sizeof(int));
+#ifdef AR_DEBUG_LOG
+  printf("capacity: %zu\n", a->capacity);
+#endif
+
+  ar_talloc(a, int);
+  assert(a->capacity == ARENA_GROWTH_FACTOR * sizeof(int));
+#ifdef AR_DEBUG_LOG
+  printf("capacity: %zu\n", a->capacity);
+#endif
+
+  ar_ntalloc(a, 10, int);
+#ifdef AR_DEBUG_LOG
+  printf("capacity: %zu\n", a->capacity);
+#endif
+
+  ar_ntalloc(a, 10, Person);
+#ifdef AR_DEBUG_LOG
+  printf("capacity: %zu\n", a->capacity);
+#endif
+
+  ar_destroy(a);
+)
+
 tst_execute(
   "Arena",
   test_arena_global_init();
@@ -297,4 +329,5 @@ tst_execute(
   test_arena_rewind();
   test_arena_clear();
   test_arena_print();
+  test_arena_grow();
 )
