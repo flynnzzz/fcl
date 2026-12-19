@@ -257,8 +257,8 @@ static void ar_print(const Arena arena) {
   const double div = arena.capacity / (double)(rows * cols);
   const size_t scaled_offset = div == 0 ? 0 : arena.offset / div;
 
+  printf("Capacity: %.3f KB\n", arena.capacity / (float)KiB(1));
   printf("Used space: %.3f KB\n", arena.offset / (float)KiB(1));
-
   printf("Remaining capacity: %.3f KB\n\n",
         (arena.capacity - arena.offset) / (float)KiB(1));
 

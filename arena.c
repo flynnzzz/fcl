@@ -101,6 +101,9 @@ int main() {
   printf("final cap: %zu\n", dyn->capacity);
   printf("offset: %zu\n", dyn->offset);
 
+  ar_ntalloc(dyn, 10, Schema);
+  ar_print(*dyn);
+
   ar_destroy(dyn);
   return 0;
 }
