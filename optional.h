@@ -10,8 +10,11 @@ typedef struct fcl_opt_##T { \
   bool is_null; \
 } opt_##T; \
  \
-static inline opt_##T opt_of(T* t) { \
+static inline opt_##T opt_of_##T(T* t) { \
   return (opt_##T){ .get = t, .is_null = (t == NULL) ? true : false }; \
+} \
+static inline opt_##T opt_empty_##T() { \
+  return (opt_##T){ .get = NULL, .is_null = true }; \
 }
 
 #endif
