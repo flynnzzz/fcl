@@ -76,7 +76,7 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {0};         \
+  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {};         \
   static Arena arena = {._pool = __fcl_glob_pool_##arena,                      \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
@@ -90,7 +90,7 @@ static inline size_t arH_def_align(size_t size) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {0};               \
+  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {};               \
   arena = (Arena) {                                                            \
     ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,           \
     .dynamic = false                                                           \
@@ -173,7 +173,8 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 
     size_t new_cap = arena->capacity;
     while (no_space) {
-      if (new_cap >= ARENA_MAXSIZE >> 1) {
+      if (new_cap >= ARENA_MAXSIZE >> 1 ||
+          new_cap > arena->capacity) {
         arH_log("maximum capacity reached");
         return NULL;
       }
@@ -189,8 +190,12 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
     byte* new_pool = (byte*)malloc(new_cap);
     memcpy(new_pool, arena->_pool, arena->capacity);
     free(arena->_pool);
+
     arena->_pool = new_pool;
     arena->capacity = new_cap;
+
+    current = (uptr)(arena->_pool + arena->offset);
+    aligned = arH_align_up(current, alignment);
   }
 
   arena->offset += padding + n;
