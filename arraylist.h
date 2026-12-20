@@ -154,7 +154,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
-  static inline T *al_empty_##name() { return al_create_##name(0); }            \
+  static inline T *al_empty_##name() { return al_create_##name(0); }           \
                                                                                \
   /*                                                                           \
    * Resize the capacity of an arraylist by the specified amount.              \
@@ -494,7 +494,24 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     array[b] = tmp;                                                            \
                                                                                \
     return ARRAYLIST_OK;                                                       \
-  }
+  }                                                                            \
+                                                                               \
+  /*                                                                           \
+   * Create a new arraylist from a slice of `arr`.                             \
+   *                                                                           \
+   * `arr` can be another arraylist or a native array.                         \
+   *                                                                           \
+   * Returns `NULL` in case of failure.                                        \
+   */                                                                          \
+  static T* al_slice_##name(const T arr[], int start, int end) {               \
+    alH_nullguard(arr, "NULL pointer", NULL);                                  \
+                                                                               \
+    T* res = al_empty_##name();                                                \
+    for (int i = start; i < end; i++) {                                        \
+      al_push_##name(&res, arr[i]);                                            \
+    }                                                                          \
+    return res;                                                                \
+  }                                                                            
 
 #endif // FCL_ARRAYLIST_IMPL
 
