@@ -42,7 +42,7 @@ int to_str_callback(char *buff, size_t size, int item) {
 }
 
 int main() {
-  int *array = al_init_int();
+  int *array = al_empty_int();
 
   for (int i = -3; i < 5; i++)
     al_push_int(&array, i);

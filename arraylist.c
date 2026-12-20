@@ -18,7 +18,7 @@ static inline int str_to_str(char *buff, size_t size, const char *item) {
 }
 
 int main() {
-  int *array = al_init_int();
+  int *array = al_empty_int();
   al_push_int(&array, -3);
   al_push_int(&array, -2);
   al_push_int(&array, -1);
@@ -30,13 +30,13 @@ int main() {
   puts("-> int arraylist:");
   al_print_int(array, int_to_str);
 
-  char **words = al_init_str();
+  char **words = al_empty_str();
   al_push_str(&words, "hello");
   al_push_str(&words, "world!");
   puts("-> cstring arraylist:");
   al_print_str(words, str_to_str);
 
-  char *string = al_init_char();
+  char *string = al_empty_char();
   al_push_char(&string, 'h');
   al_push_char(&string, 'e');
   al_push_char(&string, 'l');
@@ -57,7 +57,7 @@ int main() {
   puts(string);
 
   puts("-> void* arraylist:");
-  void **opaque = al_init_void();
+  void **opaque = al_empty_void();
   al_push_void(&opaque, opaque);
   al_push_void(&opaque, main);
   al_print_void(opaque, NULL);

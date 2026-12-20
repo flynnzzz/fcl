@@ -102,7 +102,7 @@ static inline size_t al_capacity(const void *array) {
 }
 
 /*
- * Free an arraylist allocated with either `al_create()` or `al_init()`.
+ * Free an arraylist allocated with either `al_create()` or `al_empty()`.
  *
  * It is strongly discouraged to use this function for anything but
  * "arraylists", as doing so will cause undefined behaviour.
@@ -154,7 +154,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
-  static inline T *al_init_##name() { return al_create_##name(0); }            \
+  static inline T *al_empty_##name() { return al_create_##name(0); }            \
                                                                                \
   /*                                                                           \
    * Resize the capacity of an arraylist by the specified amount.              \
