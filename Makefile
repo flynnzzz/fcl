@@ -51,3 +51,12 @@ ar-test: clean $(BINDIR)/ar_test
 	@mkdir -p $(LOGDIR)
 	@date >> $(LOGFILE)
 	valgrind $(VALFLAGS) ./$(BINDIR)/ar_test 2>> $(LOGFILE)
+
+# --- Optional ---
+
+$(BINDIR)/optional: $(SRCDIR)/optional.c $(SRCDIR)/optional.h
+	@mkdir -p $(BINDIR)
+	$(CC) $(CFLAGS) -o $(BINDIR)/optional $(SRCDIR)/optional.c
+
+optional: clean $(BINDIR)/optional
+	./$(BINDIR)/optional
