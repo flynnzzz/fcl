@@ -173,8 +173,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 
     size_t new_cap = arena->capacity;
     while (no_space) {
-      if (new_cap >= ARENA_MAXSIZE >> 1 ||
-          new_cap > arena->capacity) {
+      if (new_cap >= ARENA_MAXSIZE >> 1) {
         arH_log("maximum capacity reached");
         return NULL;
       }
@@ -225,7 +224,7 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
  * Returns `NULL` on failure.
  */
 #define ar_ntalloc(arena, n, T) \
-  ((n >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
+  (((n) >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))
 
 /*
  * Clear `n` bytes from `arena`.
@@ -348,7 +347,7 @@ static inline int arH_allocator_clear(Allocator* self) {
  * Returns an arena `Allocator` with the provided
  * `Arena` as context.
  */
-static inline Allocator ar_new_allocator(Arena* arena) {
+static inline Allocator ar_allocator(Arena* arena) {
   return (Allocator){
     .contex = arena,
     .alloc = arH_allocator_alloc,

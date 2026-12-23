@@ -97,6 +97,7 @@ int main() {
   ar_print(arena);
 
   Arena* dyn = ar_dynit(10);
+  printf("is dinamic: %d\n", dyn->dynamic);
   ar_talloc(dyn, Schema);
   printf("final cap: %zu\n", dyn->capacity);
   printf("offset: %zu\n", dyn->offset);
