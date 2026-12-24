@@ -102,7 +102,7 @@ static inline size_t al_capacity(const void *array) {
 }
 
 /*
- * Free an arraylist allocated with either `al_create()` or `al_empty()`.
+ * Free an arraylist allocated with either `al_new()` or `al_empty()`.
  *
  * It is strongly discouraged to use this function for anything but
  * "arraylists", as doing so will cause undefined behaviour.
@@ -130,7 +130,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
-  static T *al_create_##name(size_t capacity) {                                \
+  static T *al_new_##name(size_t capacity) {                                   \
     if (capacity >= alH_maxcap(T)) {                                           \
       alH_log("`capacity` exceeds maximum capacity");                          \
       return NULL;                                                             \
@@ -154,7 +154,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
-  static inline T *al_empty_##name() { return al_create_##name(0); }           \
+  static inline T *al_empty_##name() { return al_new_##name(0); }              \
                                                                                \
   /*                                                                           \
    * Resize the capacity of an arraylist by the specified amount.              \
@@ -461,7 +461,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   static T *al_copy_##name(T array[]) {                                        \
     alH_nullguard(array, "NULL pointer", NULL);                                \
                                                                                \
-    T *copy = al_create_##name(al_capacity(array));                            \
+    T *copy = al_new_##name(al_capacity(array));                               \
     if (!copy) {                                                               \
       return NULL;                                                             \
     }                                                                          \

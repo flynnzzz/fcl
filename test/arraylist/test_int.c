@@ -45,17 +45,17 @@ static void test_new_array() {
   assert(al_length(array) == 0);
   assert(al_free(array));
 
-  array = al_create_T(0);
+  array = al_new_T(0);
   assert(al_length(array) == 0);
   assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
   assert(al_free(array));
 
-  array = al_create_T(ARRAYLIST_INIT_CAPACITY);
+  array = al_new_T(ARRAYLIST_INIT_CAPACITY);
   assert(al_length(array) == 0);
   assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
   assert(al_free(array));
 
-  array = al_create_T(44);
+  array = al_new_T(44);
   assert(al_length(array) == 0);
   assert(al_capacity(array) == 44);
   assert(al_free(array));
@@ -587,7 +587,7 @@ static void test_all_functions_used() {
   assert(al_length(array) == 0);
   assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
-  T *array2 = al_create_T(0);
+  T *array2 = al_new_T(0);
   assert(al_length(array2) == 0);
   assert(al_capacity(array2) == ARRAYLIST_INIT_CAPACITY);
 
@@ -613,7 +613,7 @@ static void test_all_functions_used() {
 static void test_new_exceed_maximum_capacity() {
   TEST("test_new_exceed_maximum_capacity");
 
-  T *array = al_create_T(alH_maxcap(int));
+  T *array = al_new_T(alH_maxcap(int));
   assert(array == NULL);
 
   PASS();
@@ -622,7 +622,7 @@ static void test_new_exceed_maximum_capacity() {
 static void test_create_large_number() {
   TEST("test_create_large_number");
 
-  T *array = al_create_T(alH_maxcap(int) - 1);
+  T *array = al_new_T(alH_maxcap(int) - 1);
   assert(!array);
   assert(!al_free(array));
 
