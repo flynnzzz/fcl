@@ -75,8 +75,8 @@ static inline size_t arH_def_align(size_t size) {
  *
  * `arena` must not be already declared.
  */
-#define ar_init_glob(arena, cap)                                               \
-  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {};         \
+#define ARENA_GLOB_INIT(arena, cap)                                            \
+  alignas(max_align_t) static byte __fcl_glob_pool_##arena[cap] = {};          \
   static Arena arena = {._pool = __fcl_glob_pool_##arena,                      \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
@@ -89,8 +89,8 @@ static inline size_t arH_def_align(size_t size) {
  *
  * `arena` is expected to be already declared.
  */
-#define ar_init(arena, cap)                                                    \
-  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {};               \
+#define ARENA_INIT(arena, cap)                                                 \
+  alignas(max_align_t) byte __fcl_local_pool_##arena[cap] = {};                \
   arena = (Arena) {                                                            \
     ._pool = __fcl_local_pool_##arena, .capacity = cap, .offset = 0,           \
     .dynamic = false                                                           \
@@ -101,7 +101,7 @@ static inline size_t arH_def_align(size_t size) {
  *
  * Returns `NULL` on failure.
  */
-static Arena *ar_dynit(size_t capacity) {
+static Arena *ar_new(size_t capacity) {
   if (capacity >= ARENA_MAXSIZE) {
     arH_log("cannot initialize over max capacity");
     return NULL;

@@ -28,7 +28,7 @@ testcase(
   zero_capacity,
   // Test initializing with very small capacity
   Arena a;
-  ar_init(a, 0);
+  ARENA_INIT(a, 0);
   assert(a.capacity == 0);
   assert(a.offset == 0);
   
@@ -52,7 +52,7 @@ testcase(
   
   // Test with valid arena then destroy
   Arena b;
-  ar_init(b, KiB(1));
+  ARENA_INIT(b, KiB(1));
   int *test_ptr = ar_ntalloc(&b, 5, int);
   if (test_ptr != NULL) {
     assert(ar_destroy(&b) == ARENA_FAIL);  // Static arena cannot be destroyed
@@ -63,7 +63,7 @@ testcase(
 
 testcase(
   dynamic_arena_null_destroy,
-  Arena *dyn = ar_dynit(KiB(1));
+  Arena *dyn = ar_new(KiB(1));
   
   if (dyn != NULL) {
     dyn->offset += KiB(1);  // Artificially move offset
@@ -82,7 +82,7 @@ testcase(
 testcase(
   rewind_beyond_offset,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate something first
   void *p = ar_malloc(&a, 100);
@@ -103,7 +103,7 @@ testcase(
 testcase(
   rewind_to_zero,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   ar_malloc(&a, 1000);
   assert(a.offset >= 1000);
@@ -122,7 +122,7 @@ testcase(
 testcase(
   rewind_partial_clears,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate first half of arena
   ar_malloc(&a, a.capacity / 2);
@@ -141,7 +141,7 @@ testcase(
 testcase(
   very_small_allocation,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate single byte
   unsigned char *byte_p = ar_malloc(&a, 1);
@@ -155,7 +155,7 @@ testcase(
 testcase(
   very_large_allocation_request,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   // Try to allocate more than arena can hold (will trigger growth or fail)
   size_t huge_alloc = MiB(200);  // Request twice the dynamic arena max
@@ -169,7 +169,7 @@ testcase(
 testcase(
   type_allocation_edge,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate smallest possible types
   _Bool* b = ar_talloc(&a, _Bool);
@@ -218,7 +218,7 @@ testcase(
 testcase(
   empty_cstring_allocation,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate exactly 1 byte is too small for cstring (need at least 2: "" + \0)
   // char *empty_str = ar_ntalloc(&a, 1, char);
@@ -240,7 +240,7 @@ testcase(
 testcase(
   zero_sized_array_allocation,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Requesting zero-size array - the macro checks n >= ARENA_MAXSIZE / sizeof(T)
   // So n=0 should pass this check and allocate (though it's useless)
@@ -258,7 +258,7 @@ testcase(
 testcase(
   pointer_sized_allocation,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   uptr *ptr_p = ar_talloc(&a, uptr);
   assert(ptr_p != NULL);
@@ -269,7 +269,7 @@ testcase(
 testcase(
   multiple_successive_allocations,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Successively allocate different sizes
   int *ints = ar_ntalloc(&a, 10, int);
@@ -299,7 +299,7 @@ testcase(
 testcase(
   allocation_then_dynamic_destruct,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate something
   int *p = ar_ntalloc(&a, 1, int);
@@ -307,7 +307,7 @@ testcase(
   *p = 42;
   
   // Create dynamic arena with same capacity
-  Arena *dyn_a = ar_dynit(KiB(1));
+  Arena *dyn_a = ar_new(KiB(1));
   if (dyn_a) {
     dyn_a->offset = a.offset;
     dyn_a->capacity = a.capacity;
@@ -324,7 +324,7 @@ testcase(
 testcase(
   alignment_edge_cases,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate with various alignments
   void *aligned_default = ar_malloc(&a, 8);
@@ -333,7 +333,7 @@ testcase(
   #ifdef FCL_ARENA_IMPL
   {
     Arena test_a;
-    ar_init(test_a, KiB(1));
+    ARENA_INIT(test_a, KiB(1));
     
     void *align_8 = ar_aligned_alloc(&test_a, sizeof(int), alignof(int));
     assert(align_8 != NULL);
@@ -354,7 +354,7 @@ testcase(
 testcase(
   person_struct_complex_allocation,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   // Allocate array of persons
   Person *people = ar_ntalloc(&a, 100, Person);
@@ -376,7 +376,7 @@ testcase(
 testcase(
   nested_allocation_patterns,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Pattern: allocate, write, rewind and reallocate more
   int *int_ptr = ar_ntalloc(&a, 50, int);
@@ -399,7 +399,7 @@ testcase(
 testcase(
   mixed_type_allocation_and_read,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   // Allocate and use mixed types in sequence
   int *int_arr = ar_ntalloc(&a, 3, int);
@@ -427,7 +427,7 @@ testcase(
 
 testcase(
   arena_dynamic_growth_limit,
-  Arena *dyn = ar_dynit(KiB(1));
+  Arena *dyn = ar_new(KiB(1));
   
   if (dyn != NULL) {
     // Keep allocating until we approach limits
@@ -455,7 +455,7 @@ testcase(
 testcase(
   pointer_arithmetic_safety,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   int *array = ar_ntalloc(&a, 1000, int);
   assert(array != NULL);
@@ -474,7 +474,7 @@ testcase(
 testcase(
   offset_capacity_relationship,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   // Allocate various things and check offset increases
   void *alloc1 = ar_malloc(&a, 10);
@@ -494,7 +494,7 @@ testcase(
 
 testcase(
   max_capacity_initialization,
-  Arena *dyn = ar_dynit(GiB(1));  // Try to initialize with huge capacity
+  Arena *dyn = ar_new(GiB(1));  // Try to initialize with huge capacity
   
   if (dyn != NULL) {
     // Should have valid large capacity
@@ -513,7 +513,7 @@ testcase(
 testcase(
   memory_corruption_detection_via_offset,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   int *ptr = ar_ntalloc(&a, 10, int);
   assert(ptr != NULL);
@@ -535,7 +535,7 @@ testcase(
 testcase(
   pool_memory_initialization,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // All pool memory should be initialized to zero initially
   for (size_t i = 0; i < a.capacity && i < 1000; i++) {
@@ -555,7 +555,7 @@ testcase(
 testcase(
   arena_offset_boundary_checks,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   size_t initial_offset = a.offset;
   assert(initial_offset == 0);
@@ -574,7 +574,7 @@ testcase(
 
 testcase(
   destroy_after_multiple_ops,
-  Arena *dyn = ar_dynit(KiB(1));
+  Arena *dyn = ar_new(KiB(1));
   
   if (dyn) {
     // Perform many operations before destruction
@@ -597,7 +597,7 @@ testcase(
 testcase(
   concurrent_type_allocations,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Mix of allocations with different alignment requirements
   char *c = ar_talloc(&a, char);
@@ -622,7 +622,7 @@ testcase(
 testcase(
   array_alignment_check,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Array alignment should respect type's natural alignment
   int *int_array = ar_ntalloc(&a, 8, int);
@@ -638,7 +638,7 @@ testcase(
 testcase(
   string_boundary_allocation,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate string with exact size for "hello" + null terminator (6 bytes)
   char *exact_str = ar_ntalloc(&a, 6, char);
@@ -650,7 +650,7 @@ testcase(
 testcase(
   overflow_protection,
   Arena a;
-  ar_init(a, MiB(1));
+  ARENA_INIT(a, MiB(1));
   
   // Allocate progressively larger chunks
   int *a1 = ar_ntalloc(&a, 100, int);
@@ -670,7 +670,7 @@ testcase(
 testcase(
   arena_reset_test,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   int *ptr = ar_ntalloc(&a, 5, int);
   assert(ptr != NULL);
@@ -690,7 +690,7 @@ testcase(
 testcase(
   very_different_type_sizes,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   
   // Allocate different sized types to ensure no unexpected issues
   size_t tiny_size = alignof(char);
@@ -710,7 +710,7 @@ testcase(
   #ifdef FCL_ARENA_IMPL
   {
     Arena test_a;
-    ar_init(test_a, MiB(1));
+    ARENA_INIT(test_a, MiB(1));
     
     // Allocate with max_align_t alignment
     void *max_aligned = ar_aligned_alloc(&test_a, 8, alignof(max_align_t));

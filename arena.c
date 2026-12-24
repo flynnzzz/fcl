@@ -77,7 +77,7 @@ static inline void print_schema(Schema s) {
 
 int main() {
   Arena arena;
-  ar_init(arena, MiB(1));
+  ARENA_INIT(arena, MiB(1));
 
   Schema data[ARRAY_SIZE];
   for (int i = 0; i < ARRAY_SIZE; i++) {
@@ -96,7 +96,7 @@ int main() {
   puts("\nClearing:");
   ar_print(arena);
 
-  Arena* dyn = ar_dynit(10);
+  Arena* dyn = ar_new(10);
   printf("is dinamic: %d\n", dyn->dynamic);
   ar_talloc(dyn, Schema);
   printf("final cap: %zu\n", dyn->capacity);

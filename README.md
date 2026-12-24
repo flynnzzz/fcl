@@ -63,10 +63,11 @@ Bump allocator, allows both static and dynamic allocations.
 
 #### Quickstart
 
-- `Arena` -> The `Arena` object. Created by `ar_init()`, `ar_dyinit()` and `ar_init_glob()`.
-- `ar_init()` -> Initialize a fixed size `Arena` on the stack. `Arena` static constructor.
+- `Arena` -> The `Arena` object. Created by `ARENA_INIT()`, `ARENA_GLOB_INIT()` and `ar_new`.
+- `ARENA_INIT()` -> Initialize a fixed size `Arena` on the stack. `Arena` static constructor.
+- `ARENA_GLOB_INIT()` -> Initialize a fixed size `Arena` globally. `Arena` static constructor.
 - `ar_talloc()` -> Allocate an object of the specified type on an `Arena` with proper alignment. Allocator function.
-- `ar_dyinit()` -> Initialize a dynamic `Arena` on the heap. `Arena` dynamic constructor.
+- `ar_new()` -> Initialize a dynamic `Arena` on the heap. `Arena` dynamic constructor.
 - `ar_destroy()` -> Destroys a dynamically allocated `Arena` structure from memory. `Arena` destructor.
 - `ar_clear()` -> Frees an `Arena`'s memory pool.
 
@@ -85,7 +86,7 @@ struct house_t {
 
 int main() {
   Arena arena;
-  ar_init(arena, KiB(1));
+  ARENA_INIT(arena, KiB(1));
 
   for (int i = 1; i < 10; i++) {
     struct house_t* house =

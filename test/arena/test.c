@@ -23,7 +23,7 @@ static inline void print_person(const Person p) {
   printf("%s %s: salary %.2f\n", p.name, p.surname, p.salary);
 }
 
-ar_init_glob(Glob, KiB(1));
+ARENA_GLOB_INIT(Glob, KiB(1));
 
 testcase(
   arena_global_init,
@@ -52,7 +52,7 @@ testcase(
 testcase(
   arena_stack_init,
   Arena stck;
-  ar_init(stck, KiB(2));
+  ARENA_INIT(stck, KiB(2));
   assert(stck.capacity == KiB(2));
   assert(stck.offset == 0);
 )
@@ -60,7 +60,7 @@ testcase(
 testcase(
   arena_stack_alloc,
   Arena stck;
-  ar_init(stck, KiB(2));
+  ARENA_INIT(stck, KiB(2));
 
   int *d = ar_ntalloc(&stck, 1, int);
   assert(stck.offset == 4);
@@ -80,7 +80,7 @@ testcase(
 
 testcase(
   arena_dyn_init,
-  Arena *dyn = ar_dynit(MiB(1));
+  Arena *dyn = ar_new(MiB(1));
   assert(dyn->capacity == MiB(1));
   assert(dyn->offset == 0);
 
@@ -89,7 +89,7 @@ testcase(
 
 testcase(
   arena_dyn_alloc,
-  Arena *dyn = ar_dynit(KiB(1));
+  Arena *dyn = ar_new(KiB(1));
   assert(dyn->offset == 0);
 
   int *a = ar_ntalloc(dyn, 1, int);
@@ -113,7 +113,7 @@ testcase(
 testcase(
   struct_alloc,
   Arena stack;
-  ar_init(stack, MiB(1));
+  ARENA_INIT(stack, MiB(1));
 
   int *i1 = ar_ntalloc(&stack, 1, int);
   assert(stack.offset == sizeof(int));
@@ -164,7 +164,7 @@ testcase(
 testcase(
   various_allocs,
   Arena stack;
-  ar_init(stack, KiB(1));
+  ARENA_INIT(stack, KiB(1));
 
   int *i1 = ar_ntalloc(&stack, 1, int);
   *i1 = 100;
@@ -221,13 +221,13 @@ testcase(
 testcase(
   arena_destroy,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   ar_ntalloc(&a, 10, int);
   assert(ar_destroy(&a) == ARENA_FAIL);
 
-  Arena * b = ar_dynit(KiB(1));
+  Arena * b = ar_new(KiB(1));
   assert(ar_destroy(b) == ARENA_OK);
-  b = ar_dynit(KiB(1));
+  b = ar_new(KiB(1));
   ar_ntalloc(b, 10, double);
   ar_ntalloc(b, 7, long);
   ar_ntalloc(b, 11, unsigned);
@@ -237,7 +237,7 @@ testcase(
 testcase(
   arena_rewind,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   ar_malloc(&a, 500);
   assert(a.offset == 500);
   ar_rewind(&a, 250);
@@ -252,7 +252,7 @@ testcase(
 testcase(
   arena_clear,
   Arena a;
-  ar_init(a, KiB(1));
+  ARENA_INIT(a, KiB(1));
   ar_ntalloc(&a, 100, int);
 
   ar_clear(&a);
@@ -264,13 +264,13 @@ testcase(
 testcase(
   arena_print,
   Arena a, b, c, d;
-  ar_init(a, 10);
+  ARENA_INIT(a, 10);
   ar_malloc(&a, 10);
-  ar_init(b, 100);
+  ARENA_INIT(b, 100);
   ar_malloc(&b, 10);
-  ar_init(c, 1000);
+  ARENA_INIT(c, 1000);
   ar_malloc(&c, 10);
-  ar_init(d, 10000);
+  ARENA_INIT(d, 10000);
   ar_malloc(&d, 10);
 
 #ifdef AR_DEBUG_LOG
@@ -284,7 +284,7 @@ testcase(
 
 testcase(
   arena_grow,
-  Arena* a = ar_dynit(sizeof(int));
+  Arena* a = ar_new(sizeof(int));
   assert(a->capacity == sizeof(int));
 #ifdef AR_DEBUG_LOG
   printf("\ncapacity: %zu\n", a->capacity);
