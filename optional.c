@@ -11,7 +11,7 @@ typedef struct house_t {
 } House;
 
 OPTIONAL_DEFINE(House);
-ar_init_glob(arena, KiB(1));
+ARENA_GLOB_INIT(arena, KiB(1));
 
 static opt_House*
 find_house_by_owner(House houses[], int len, const char* owner) {

@@ -20,7 +20,7 @@
 
 #define ARENA_FAIL 0
 #define ARENA_OK 1
-#define ARENA_MAXSIZE SIZE_MAX
+#define ARENA_MAXSIZE (~(uint32_t)0) // 4 GiB
 #define ARENA_GROWTH_FACTOR 2
 
 #define KiB(n) ((size_t)(n) << 10)
@@ -162,6 +162,11 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   uptr aligned = arH_align_up(current, alignment);
   size_t padding = (size_t)aligned - (size_t)current;
 
+  if (padding + n >= ARENA_MAXSIZE) {
+    arH_log("requested allocation cannot be accepted");
+    return NULL;
+  }
+
   bool no_space = 
     arena->capacity - arena->offset < padding + n;
 
@@ -172,8 +177,13 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
     }
 
     size_t new_cap = arena->capacity;
+
+#ifdef AR_DEBUG_LOG
+      printf("requested: %zu\nmax: %ul\n", padding + n, ARENA_MAXSIZE);
+#endif
+
     while (no_space) {
-      if (new_cap >= ARENA_MAXSIZE >> 1) {
+      if (new_cap >= ARENA_MAXSIZE) {
         arH_log("maximum capacity reached");
         return NULL;
       }

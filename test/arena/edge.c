@@ -442,7 +442,6 @@ testcase(
     assert(dyn->capacity >= KiB(1));
     
     // Try to allocate more than arena can reasonably hold
-    // TODO: fix
     void *huge = ar_ntalloc(dyn, GiB(1), int);
     assert(huge == NULL);  // Should fail for too large request
     
