@@ -19,6 +19,8 @@ typedef int T;
     }                                                                          \
   } while (0)
 
+#define __alctr_or_default(alctr) ((alctr == NULL) ? &llH_default_allocator : alctr)
+
 #define LL_DEFAULT_CONTENT ((T){0})
 
 #ifndef FCL_ALLOCATOR
@@ -93,7 +95,7 @@ typedef struct fcl_node {
 static inline size_t* __llI_size_ptr(const Node* head) { return (size_t *)head - 1; }
 
 static Node* ll_empty(Allocator* alctr) {
-  Allocator* a = (alctr == NULL) ? &llH_default_allocator : alctr;
+  Allocator* a = __alctr_or_default(alctr);
   size_t* size = (size_t *)a->alloc(a, sizeof(size_t) + sizeof(Node));
   fcl_nullguard(size, "NULL pointer", NULL);
 
@@ -110,7 +112,7 @@ static Node* ll_empty(Allocator* alctr) {
 static Node* ll_append(Allocator* alctr, Node* head, T contents) {
   fcl_nullguard(head, "NULL pointer", NULL);
 
-  Allocator* a = (alctr == NULL) ? &llH_default_allocator : alctr;
+  Allocator* a = __alctr_or_default(alctr);
   Node* new_node = (Node *)a->alloc(a, sizeof(Node));
 
   fcl_nullguard(new_node, "allocation failed", NULL);
@@ -169,7 +171,7 @@ static inline T ll_iget(const Node* head, size_t index) {
 
 static inline int ll_free(Allocator* alctr, Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
-  Allocator* a = (alctr == NULL) ? &llH_default_allocator : alctr;
+  Allocator* a = __alctr_or_default(alctr);
   size_t len = ll_length(head);
 
   Node* curr = head->next;
@@ -189,7 +191,7 @@ static Node* ll_from_array(
     size_t len) {
   fcl_nullguard(array, "NULL pointer", NULL);
 
-  Allocator* a = (alctr == NULL) ? &llH_default_allocator : alctr;
+  Allocator* a = __alctr_or_default(alctr);
   Node* n = ll_empty(a);
 
   fcl_nullguard(n, "allocation failed", NULL);
