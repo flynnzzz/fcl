@@ -1,8 +1,8 @@
 #define FCL_ARENA_IMPL
 #include <stdio.h>
 #include <string.h>
-#include "optional.h"
-#include "arena.h"
+#include "../optional.h"
+#include "../arena.h"
 
 typedef struct house_t {
   const char* owner;

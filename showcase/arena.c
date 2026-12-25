@@ -1,5 +1,5 @@
 #define FCL_ARENA_IMPL
-#include "arena.h"
+#include "../arena.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>

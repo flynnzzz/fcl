@@ -1,5 +1,5 @@
 #define FCL_ARRAYLIST_IMPL
-#include "arraylist.h"
+#include "../arraylist.h"
 #include <stdio.h>
 
 ARRAYLIST_DEFINE(str, char *);
