@@ -26,6 +26,9 @@
 #define KiB(n) ((size_t)(n) << 10)
 #define MiB(n) ((size_t)(n) << 20)
 #define GiB(n) ((size_t)(n) << 30)
+#define KB(n) ((size_t)(n) * 1000)
+#define MB(n) ((size_t)(n) * 1000000)
+#define GB(n) ((size_t)(n) * 1000000000)
 
 typedef unsigned char byte;
 typedef uintptr_t uptr;
@@ -271,10 +274,10 @@ static void ar_print(const Arena arena) {
   const double div = arena.capacity / (double)(rows * cols);
   const size_t scaled_offset = div == 0 ? 0 : arena.offset / div;
 
-  printf("Capacity: %.3f KB\n", arena.capacity / (float)KiB(1));
-  printf("Used space: %.3f KB\n", arena.offset / (float)KiB(1));
+  printf("Capacity: %.3f KB\n", arena.capacity / (double)KB(1));
+  printf("Used space: %.3f KB\n", arena.offset / (double)KB(1));
   printf("Remaining capacity: %.3f KB\n\n",
-        (arena.capacity - arena.offset) / (float)KiB(1));
+        (arena.capacity - arena.offset) / (double)KB(1));
 
   size_t k = 0;
   for (size_t i = 0; i < rows; i++) {
