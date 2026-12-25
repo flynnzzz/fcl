@@ -160,7 +160,7 @@ static inline T ll_iget(const Node* head, size_t index) {
     }
   } else {
     current = current->prev;
-    for (size_t i = 0; i < len - index; i++) {
+    for (size_t i = 1; i < len - index; i++) {
       current = current->prev;
     }
   }

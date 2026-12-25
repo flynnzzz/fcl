@@ -1,6 +1,6 @@
 # --- Toolchain and flags ---
 
-CC       := gcc
+CC       := clang
 CFLAGS   ?= -Wall -Wextra -Wno-unused-function -std=c11 -g
 CPPFLAGS += -I$(SRCDIR)
 VALGRIND ?= valgrind
@@ -17,8 +17,8 @@ LOGFILE := $(LOGDIR)/debug.log
 
 # --- Targets ---
 
-APP_TARGETS  := $(addprefix $(BINDIR)/,arraylist arena optional)
-TEST_TARGETS := $(addprefix $(BINDIR)/,al_test_int al_test_person ar_test ar_test_edge)
+APP_TARGETS  := $(addprefix $(BINDIR)/,arraylist arena optional linkedlist)
+TEST_TARGETS := $(addprefix $(BINDIR)/,al_test_int al_test_person ar_test ar_test_edge linkedlist)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
