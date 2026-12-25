@@ -43,6 +43,9 @@ $(BINDIR)/arena: $(SHOWDIR)/arena.c $(SRCDIR)/arena.h | $(BINDIR)
 $(BINDIR)/optional: $(SHOWDIR)/optional.c $(SRCDIR)/arena.h | $(BINDIR)
 	$(COMPILE)
 
+$(BINDIR)/linkedlist: $(SHOWDIR)/linkedlist.c $(SRCDIR)/arena.h | $(BINDIR)
+	$(COMPILE)
+
 # --- Test binaries ---
 
 $(BINDIR)/al_test_int: $(TESTDIR)/arraylist/test_int.c $(SRCDIR)/arraylist.h | $(BINDIR)
@@ -55,6 +58,9 @@ $(BINDIR)/ar_test: $(TESTDIR)/arena/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | 
 	$(COMPILE)
 
 $(BINDIR)/ar_test_edge: $(TESTDIR)/arena/edge.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
+	$(COMPILE)
+
+$(BINDIR)/ll_test: $(TESTDIR)/linkedlist/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
 	$(COMPILE)
 
 # --- Valgrind runs ---
@@ -73,6 +79,9 @@ al-test: $(BINDIR)/al_test_int $(BINDIR)/al_test_person | $(LOGDIR)
 ar-test: $(BINDIR)/ar_test $(BINDIR)/ar_test_edge | $(LOGDIR)
 	$(call run_valgrind,$^)
 
+ll-test: $(BINDIR)/ll_test | $(LOGDIR)
+	$(call run_valgrind,$^)
+
 # --- Run showcase programs ---
 
 arraylist: $(BINDIR)/arraylist
@@ -82,6 +91,9 @@ arena: $(BINDIR)/arena
 	./$<
 
 optional: $(BINDIR)/optional
+	./$<
+
+linkedlist: $(BINDIR)/linkedlist
 	./$<
 
 clean:
