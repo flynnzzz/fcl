@@ -54,15 +54,15 @@
 
 #ifdef FCL_ARRAYLIST_IMPL
 
-#define alH_log(message)                                                       \
+#define fcl_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
 #define alH_maxcap(T) ((ARRAYLIST_MAXSIZE - sizeof(al_head)) / sizeof(T))
 
-#define alH_nullguard(pointer, message, errcode)                               \
+#define fcl_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
-      alH_log(message);                                                        \
+      fcl_log(message);                                                        \
       return errcode;                                                          \
     }                                                                          \
   } while (0)
@@ -89,7 +89,7 @@ static inline int alH_fail(int code) {
  * Returns the current length of an arraylist, `ARRAYLIST_SIZEFAIL` in case of failure.
  */
 static inline size_t al_length(const void *array) {
-  alH_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
+  fcl_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
   return alH_head(array)->length;
 }
 
@@ -97,7 +97,7 @@ static inline size_t al_length(const void *array) {
  * Returns the capacity of an arraylist, `ARRAYLIST_SIZEFAIL` in case of failure.
  */
 static inline size_t al_capacity(const void *array) {
-  alH_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
+  fcl_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
   return alH_head(array)->capacity;
 }
 
@@ -110,7 +110,7 @@ static inline size_t al_capacity(const void *array) {
  * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.
  */
 static inline int al_free(void *array) {
-  alH_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);
+  fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);
   free(alH_head(array));
   return ARRAYLIST_OK;
 }
@@ -132,7 +132,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static T *al_new_##name(size_t capacity) {                                   \
     if (capacity >= alH_maxcap(T)) {                                           \
-      alH_log("`capacity` exceeds maximum capacity");                          \
+      fcl_log("`capacity` exceeds maximum capacity");                          \
       return NULL;                                                             \
     }                                                                          \
                                                                                \
@@ -140,7 +140,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     al_head *head =                                                            \
         (al_head *)malloc(sizeof(al_head) + (capacity * sizeof(T)));           \
     if (!head) {                                                               \
-      alH_log("cannot allocate memory");                                       \
+      fcl_log("cannot allocate memory");                                       \
       return NULL;                                                             \
     }                                                                          \
     head->capacity = capacity;                                                 \
@@ -168,11 +168,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static int al_resize_##name(T *arrptr[], size_t capacity) {                  \
-    alH_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
-    alH_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
+    fcl_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
+    fcl_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
                                                                                \
     if (capacity >= alH_maxcap(T)) {                                           \
-      alH_log("`capacity` exceeds maximum capacity");                          \
+      fcl_log("`capacity` exceeds maximum capacity");                          \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
     al_head *head = alH_head(*arrptr), *new_head;                              \
@@ -182,7 +182,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     new_head =                                                                 \
         (al_head *)realloc(head, sizeof(al_head) + sizeof(T) * capacity);      \
     if (!new_head) {                                                           \
-      alH_log("Reallocation failed");                                          \
+      fcl_log("Reallocation failed");                                          \
       return alH_fail(ARRAYLIST_FAIL);                                         \
     }                                                                          \
                                                                                \
@@ -200,11 +200,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static int al_grow_##name(T *arrptr[]) {                                     \
-    alH_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
-    alH_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
+    fcl_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
+    fcl_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
     if (alH_maxcap(T) / ARRAYLIST_GROWTH_FACTOR <=                             \
         alH_head(*arrptr)->capacity) {                                         \
-      alH_log("arraylist cannot grow further");                                \
+      fcl_log("arraylist cannot grow further");                                \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
     return al_resize_##name(arrptr, alH_head(*arrptr)->capacity *              \
@@ -217,14 +217,14 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static int al_push_##name(T *arrptr[], const T item) {                       \
-    alH_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
-    alH_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
+    fcl_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
+    fcl_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
                                                                                \
     T *array = *arrptr;                                                        \
                                                                                \
     al_head *head = alH_head(array);                                           \
     if (head->length + 1 >= alH_maxcap(T)) {                                   \
-      alH_log("array reached maximum capacity");                               \
+      fcl_log("array reached maximum capacity");                               \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
                                                                                \
@@ -246,12 +246,12 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static int al_insert_##name(T *arrptr[], size_t index, const T item) {       \
-    alH_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
-    alH_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
+    fcl_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
+    fcl_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
                                                                                \
     T *arr = *arrptr;                                                          \
     if (index > al_length(arr)) {                                              \
-      alH_log("`index` exceeds arraylist length");                             \
+      fcl_log("`index` exceeds arraylist length");                             \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
     if (al_push_##name(arrptr, item) != ARRAYLIST_OK)                          \
@@ -273,7 +273,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static size_t al_contains_##name(T array[], const T item,                    \
                                    int (*cmp)(const T a, const T b)) {         \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);                  \
+    fcl_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);                  \
                                                                                \
     size_t length = al_length(array);                                          \
     for (size_t i = 0; i < length; i++) {                                      \
@@ -294,12 +294,12 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static inline T al_rmat_##name(T array[], size_t index, int *code) {         \
     if (array == NULL || code == NULL) {                                       \
-      alH_log("NULL pointer");                                                 \
+      fcl_log("NULL pointer");                                                 \
       return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
     if (index >= al_length(array)) {                                           \
-      alH_log("`index` exceeds array length");                                 \
+      fcl_log("`index` exceeds array length");                                 \
       *code = ARRAYLIST_FAIL;                                                  \
       return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
@@ -327,7 +327,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   static T al_rm_##name(T array[], const T item,                               \
                         int (*cmp)(const T a, const T b), int *code) {         \
     if (array == NULL || code == NULL) {                                       \
-      alH_log("NULL pointer");                                                 \
+      fcl_log("NULL pointer");                                                 \
       return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
                                                                                \
@@ -351,7 +351,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static int al_rmall_##name(T array[], const T item,                          \
                              int (*cmp)(const T a, const T b)) {               \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
+    fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
                                                                                \
     size_t removed = 0, i = 0;                                                 \
     while (i < al_length(array)) {                                             \
@@ -388,11 +388,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static inline T al_pop_##name(T array[], int *code) {                        \
     if (array == NULL || code == NULL) {                                       \
-      alH_log("NULL pointer");                                                 \
+      fcl_log("NULL pointer");                                                 \
       return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
     if (al_length(array) == 0) {                                               \
-      alH_log("array is empty");                                               \
+      fcl_log("array is empty");                                               \
       *code = ARRAYLIST_FAIL;                                                  \
       return ARRAYLIST_TYPEFAIL(T);                                            \
     }                                                                          \
@@ -412,7 +412,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static int al_print_##name(                                                  \
       T array[], int (*to_string)(char *buf, size_t size, const T item)) {     \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
+    fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
                                                                                \
     al_head *head = alH_head(array);                                           \
     char buffer[ARRAYLIST_PRINTBUF] = "\0";                                    \
@@ -423,11 +423,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
               ? snprintf(buffer, ARRAYLIST_PRINTBUF, "%s: %p", #T, &array[i])  \
               : to_string(buffer, ARRAYLIST_PRINTBUF, array[i]);               \
       if (printed < 0) {                                                       \
-        alH_log("string conversion failed");                                   \
+        fcl_log("string conversion failed");                                   \
         return ARRAYLIST_FAIL;                                                 \
       }                                                                        \
       if (printed >= ARRAYLIST_PRINTBUF) {                                     \
-        alH_log(                                                               \
+        fcl_log(                                                               \
             "output truncated, maximum size allowed `ARRAYLIST_PRINTBUF`");    \
         return ARRAYLIST_FAIL;                                                 \
       }                                                                        \
@@ -449,7 +449,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static inline int al_clear_##name(T array[]) {                               \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
+    fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
     alH_set(array, 0, 0, al_length(array), sizeof(T));                         \
     alH_head(array)->length = 0;                                               \
     return ARRAYLIST_OK;                                                       \
@@ -459,7 +459,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Return a shallow copy of `array` or `NULL` in case of failure.            \
    */                                                                          \
   static T *al_copy_##name(T array[]) {                                        \
-    alH_nullguard(array, "NULL pointer", NULL);                                \
+    fcl_nullguard(array, "NULL pointer", NULL);                                \
                                                                                \
     T *copy = al_new_##name(al_capacity(array));                               \
     if (!copy) {                                                               \
@@ -478,14 +478,14 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.            \
    */                                                                          \
   static int al_swap_##name(T array[], size_t a, size_t b) {                   \
-    alH_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
+    fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
                                                                                \
     if (a >= al_length(array)) {                                               \
-      alH_log("index `a` out of bounds");                                      \
+      fcl_log("index `a` out of bounds");                                      \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
     if (b >= al_length(array)) {                                               \
-      alH_log("index `b` out of bounds");                                      \
+      fcl_log("index `b` out of bounds");                                      \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
                                                                                \
@@ -504,7 +504,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
   static T* al_slice_##name(const T arr[], int start, int end) {               \
-    alH_nullguard(arr, "NULL pointer", NULL);                                  \
+    fcl_nullguard(arr, "NULL pointer", NULL);                                  \
                                                                                \
     T* res = al_empty_##name();                                                \
     for (int i = start; i < end; i++) {                                        \

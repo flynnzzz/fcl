@@ -36,13 +36,13 @@ typedef struct fcl_arena {
   bool dynamic;
 } Arena;
 
-#define arH_log(message)                                                       \
+#define fcl_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
-#define arH_nullguard(pointer, message, errcode)                               \
+#define fcl_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
-      arH_log(message);                                                        \
+      fcl_log(message);                                                        \
       return errcode;                                                          \
     }                                                                          \
   } while (0)
@@ -54,7 +54,7 @@ typedef struct fcl_arena {
  */
 static inline uptr arH_align_up(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
-    arH_log("alignment must be a power of two different than zero");
+    fcl_log("alignment must be a power of two different than zero");
     return (uptr)NULL;
   }
   return (current + (alignment - 1)) & ~(alignment - 1);
@@ -103,19 +103,19 @@ static inline size_t arH_def_align(size_t size) {
  */
 static Arena *ar_new(size_t capacity) {
   if (capacity >= ARENA_MAXSIZE) {
-    arH_log("cannot initialize over max capacity");
+    fcl_log("cannot initialize over max capacity");
     return NULL;
   }
 
   Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
-    arH_log("arena allocation failed");
+    fcl_log("arena allocation failed");
     return NULL;
   }
 
   arena->_pool = (byte*)malloc(capacity);
   if (!arena->_pool) {
-    arH_log("memory allocation failed");
+    fcl_log("memory allocation failed");
     free(arena);
     return NULL;
   }
@@ -132,8 +132,8 @@ static Arena *ar_new(size_t capacity) {
  * Returns `ARENA_FAIL` on failure.
  */
 static inline int ar_destroy(Arena *arena) {
-  arH_nullguard(arena, "NULL pointer", ARENA_FAIL);
-  arH_nullguard(arena->_pool, "arena pool is a NULL pointer", ARENA_FAIL);
+  fcl_nullguard(arena, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(arena->_pool, "arena pool is a NULL pointer", ARENA_FAIL);
 
   if (arena->dynamic) {
     free(arena->_pool);
@@ -141,7 +141,7 @@ static inline int ar_destroy(Arena *arena) {
     return ARENA_OK;
   }
 
-  arH_log("cannot destroy static arenas");
+  fcl_log("cannot destroy static arenas");
   return ARENA_FAIL;
 }
 
@@ -151,10 +151,10 @@ static inline int ar_destroy(Arena *arena) {
  * Returns `NULL` on failure.
  */
 static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
-  arH_nullguard(arena, "NULL pointer", NULL);
+  fcl_nullguard(arena, "NULL pointer", NULL);
 
   if (alignment == 0 || (alignment - 1) & alignment) {
-    arH_log("alignment must be a power of two different than zero");
+    fcl_log("alignment must be a power of two different than zero");
     return NULL;
   }
 
@@ -163,7 +163,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   size_t padding = (size_t)aligned - (size_t)current;
 
   if (padding + n >= ARENA_MAXSIZE) {
-    arH_log("requested allocation cannot be accepted");
+    fcl_log("requested allocation cannot be accepted");
     return NULL;
   }
 
@@ -172,7 +172,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 
   if (no_space) {
     if (!arena->dynamic) {
-      arH_log("maximum capacity reached");
+      fcl_log("maximum capacity reached");
       return NULL;
     }
 
@@ -184,7 +184,7 @@ static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
 
     while (no_space) {
       if (new_cap >= ARENA_MAXSIZE) {
-        arH_log("maximum capacity reached");
+        fcl_log("maximum capacity reached");
         return NULL;
       }
       new_cap *= ARENA_GROWTH_FACTOR;
@@ -244,7 +244,7 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
  * Returns `ARENA_FAIL` on failure.
  */
 static inline int ar_rewind(Arena *arena, size_t n) {
-  arH_nullguard(arena, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(arena, "NULL pointer", ARENA_FAIL);
   n = arena->offset < n ? arena->offset : n;
   memset(arena->_pool + arena->offset - n, 0, n);
   arena->offset -= n;
@@ -257,7 +257,7 @@ static inline int ar_rewind(Arena *arena, size_t n) {
  * Returns `ARENA_FAIL` on failure.
  */
 static inline int ar_clear(Arena *arena) {
-  arH_nullguard(arena, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(arena, "NULL pointer", ARENA_FAIL);
   memset(arena->_pool, 0, arena->offset);
   arena->offset = 0;
   return ARENA_OK;
@@ -332,24 +332,24 @@ typedef struct fcl_alctr {
 #endif
 
 static inline void* arH_allocator_alloc(Allocator* self, size_t size) {
-  arH_nullguard(self, "NULL pointer", NULL);
+  fcl_nullguard(self, "NULL pointer", NULL);
   return ar_malloc((Arena*)self->contex, size);
 }
 
 static int arH_allocator_free(Allocator* self, void* ptr) {
-  arH_nullguard(self, "NULL pointer", ARENA_FAIL);
-  arH_nullguard(ptr, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(ptr, "NULL pointer", ARENA_FAIL);
 
   /* [[ unused ]] */
   (void)self;
   (void)ptr;
 
-  arH_log("no op");
+  fcl_log("no op");
   return ARENA_FAIL;
 }
 
 static inline int arH_allocator_clear(Allocator* self) {
-  arH_nullguard(self, "NULL pointer", ARENA_FAIL);
+  fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
   return ar_clear((Arena*)self->contex);
 }
 
