@@ -30,10 +30,10 @@ Arena allocator interface. Implementation is enabled by defining `FCL_ARENA_IMPL
 
 ## Initialization
 
-- `ar_init_glob(arena, cap)` — initialize a global-scope `Arena` variable with a static pool of `cap` bytes. `arena` must not already be declared.
-- `ar_init(arena, cap)` — initialize a local-scope `Arena` variable with a stack pool of `cap` bytes. `arena` must already be declared.
+- `ARENA_GLOB_INIT(arena, cap)` — initialize a global-scope `Arena` variable with a static pool of `cap` bytes. `arena` must not already be declared.
+- `ARENA_INIT(arena, cap)` — initialize a local-scope `Arena` variable with a stack pool of `cap` bytes. `arena` must already be declared.
   - **Warning:** large stack allocations can cause stack overflow.
-- `ar_dynit(capacity)` — initialize an arena dynamically on the heap. Returns `NULL` on failure.
+- `ar_new(capacity)` — initialize an arena dynamically on the heap. Returns `NULL` on failure.
 
 ## Destruction
 
@@ -66,7 +66,7 @@ Arena allocator interface. Implementation is enabled by defining `FCL_ARENA_IMPL
 
 ### Arena allocator functions
 
-- `ar_new_allocator(arena)` — return an `Allocator` backed by the provided `Arena` as context.
+- `ar_allocator(arena)` — return an `Allocator` backed by the provided `Arena` as context.
   - `alloc` delegates to `ar_malloc`.
   - `free` is a no-op that logs and returns `ARENA_FAIL`.
   - `clear` delegates to `ar_clear`.
