@@ -11,8 +11,13 @@ int main() {
 
   puts("-> printing list of int:");
   Node* ll = ll_from_array(&ar_alctr, arr, 3);
-
   ll_printd(ll);
+
+  Node* ll2 = ll_empty(NULL);
+  ll_append(NULL, ll2, 1);
+  ll_append(NULL, ll2, 1);
+  ll_append(NULL, ll2, 1);
+  ll_free(NULL, ll2);
 
   return 0;
 }

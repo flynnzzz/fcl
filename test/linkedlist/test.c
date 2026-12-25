@@ -10,7 +10,7 @@ testcase(
     Allocator a = ar_allocator(&glob_arena);
     Node* empty = ll_empty(&a);
     assert(ll_length(empty) == 0);
-    )
+)
 
 testcase(
     append,
@@ -28,9 +28,41 @@ testcase(
     assert(ll_length(n) == 100);
 )
 
+testcase(
+    getters,
+    Allocator a = ar_allocator(&glob_arena);
+    Node* n = ll_empty(&a);
+
+    for (int i = 0; i < 100; i++) {
+      ll_append(&a, n, i);
+    }
+    assert(ll_length(n) == 100);
+
+    assert(ll_lget(n) == 99);
+    assert(ll_fget(n) == 0);
+    assert(ll_iget(n, 50) == 50);
+)
+
+testcase(
+    default_allocator,
+    Node* n = ll_empty(NULL);
+
+    for (int i = 0; i < 100; i++) {
+      ll_append(NULL, n, i);
+    }
+    assert(ll_length(n) == 100);
+
+    assert(ll_lget(n) == 99);
+    assert(ll_fget(n) == 0);
+    assert(ll_iget(n, 50) == 50);
+
+    ll_free(NULL, n);
+)
 
 tst_execute(
     "Linked List",
     test_empty_list();
     test_append();
-    )
+    test_getters();
+    test_default_allocator();
+)

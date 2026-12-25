@@ -167,6 +167,22 @@ static inline T ll_iget(const Node* head, size_t index) {
   return current->contents;
 }
 
+static inline int ll_free(Allocator* alctr, Node* head) {
+  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+  Allocator* a = (alctr == NULL) ? &llH_default_allocator : alctr;
+  size_t len = ll_length(head);
+
+  Node* curr = head->next;
+  for (size_t i = 0; i < len; i++) {
+    Node* next = curr->next;
+    a->free(a, curr);
+    curr = next;
+  }
+
+  a->free(a, __llI_size_ptr(head));
+  return LL_OK;
+}
+
 static Node* ll_from_array(
     Allocator* alctr,
     T array[],
