@@ -88,14 +88,42 @@ testcase(
     assert(ll_insert(&a, n, 50, 50));
     assert(ll_get(n, 50) == 50);
     assert(ll_get(n, 51) == 50);
+    assert(ll_length(n) == 101);
 
     // insert at the end
     assert(ll_insert(&a, n, 101, 101));
     assert(ll_get(n, 101) == 101);
+    assert(ll_length(n) == 102);
 
     // insert at the start
     assert(ll_insert(&a, n, 0, 0));
     assert(ll_get(n, 0) == 0);
+    assert(ll_length(n) == 103);
+)
+
+testcase(
+    remove,
+    Node* n = ll_empty(NULL);
+    Allocator a = ar_allocator(&glob_arena);
+
+    for (int i = 0; i < 100; i++) {
+      ll_append(&a, n, i);
+    }
+
+    // remove 0: 0
+    ll_rm(n, 0);
+    assert(ll_get(n, 0) == 1);
+    assert(ll_length(n) == 99);
+
+    // remove 0: 1
+    ll_rm(n, 0);
+    assert(ll_get(n, 0) == 2);
+    assert(ll_length(n) == 98);
+
+    // remove 97: 99
+    ll_rm(n, 97);
+    assert(ll_get(n, 96) == 98);
+    assert(ll_length(n) == 97);
 )
 
 tst_execute(
@@ -106,4 +134,5 @@ tst_execute(
     test_default_allocator();
     test_large_list();
     test_insert();
+    test_remove();
 )

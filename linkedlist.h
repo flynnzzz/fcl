@@ -221,6 +221,29 @@ static int ll_insert(
   return LL_OK;
 }
 
+static inline T ll_rm(Node* head, size_t index) {
+  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  if (index >= ll_length(head)) {
+    fcl_log("index exceeds list length");
+    return LL_DEFAULT_CONTENT;
+  }
+
+  Node* found = llH_step_to(head, index);
+  fcl_nullguard(
+      found,
+      "node could not be found at specified index",
+      LL_DEFAULT_CONTENT
+  );
+
+  found->prev->next = found->next;
+  found->next->prev = found->prev;
+
+  size_t* size = __llI_size_ptr(head);
+  (*size)--;
+
+  return found->contents;
+}
+
 static int ll_free(Allocator* alctr, Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
   Allocator* a = __alctr_or_default(alctr);
