@@ -54,6 +54,12 @@
 
 #ifdef FCL_ARRAYLIST_IMPL
 
+#define al_foreach(item, array)                                                \
+  for ((item) = (array); (item) < (array) + al_length(array); (item)++)
+
+#define al_iforeach(i, array)                                                  \
+  for ((i) = 0; (i) < al_length(array); (i)++)
+
 #define fcl_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 

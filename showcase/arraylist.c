@@ -62,9 +62,24 @@ int main() {
   al_push_void(&opaque, main);
   al_print_void(opaque, NULL);
 
+  puts("-> foreach macro:");
+  int* p;
+  al_foreach(p, array) {
+      printf("%d ", *p);
+  }
+  puts("");
+
+  puts("-> foreach index macro:");
+  size_t i;
+  al_iforeach(i, array) {
+      printf("%d ", array[i]);
+  }
+  puts("");
+
   al_free(array);
   al_free(opaque);
   al_free(words);
   al_free(string);
+
   return 0;
 }
