@@ -59,10 +59,27 @@ testcase(
     ll_free(NULL, n);
 )
 
+testcase(
+    large_list,
+    Node* n = ll_empty(NULL);
+
+    for (int i = 0; i < 1000; i++) {
+      ll_append(NULL, n, i);
+    }
+    assert(ll_length(n) == 1000);
+
+    assert(ll_lget(n) == 999);
+    assert(ll_fget(n) == 0);
+    assert(ll_iget(n, 500) == 500);
+
+    ll_free(NULL, n);
+)
+
 tst_execute(
     "Linked List",
     test_empty_list();
     test_append();
     test_getters();
     test_default_allocator();
+    test_large_list();
 )
