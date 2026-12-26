@@ -3,7 +3,7 @@
 #include "../../arena.h"
 #include "ll_test_int.h"
 
-ARENA_GLOB_INIT(glob_arena, MiB(1));
+ARENA_GLOB_INIT(glob_arena, MiB(10));
 
 testcase(
     empty_list,
@@ -75,6 +75,29 @@ testcase(
     ll_free(NULL, n);
 )
 
+testcase(
+    insert,
+    Node* n = ll_empty(NULL);
+    Allocator a = ar_allocator(&glob_arena);
+
+    for (int i = 0; i < 100; i++) {
+      ll_append(&a, n, i);
+    }
+
+    // insert in the middle
+    assert(ll_insert(&a, n, 50, 50));
+    assert(ll_get(n, 50) == 50);
+    assert(ll_get(n, 51) == 50);
+
+    // insert at the end
+    assert(ll_insert(&a, n, 101, 101));
+    assert(ll_get(n, 101) == 101);
+
+    // insert at the start
+    assert(ll_insert(&a, n, 0, 0));
+    assert(ll_get(n, 0) == 0);
+)
+
 tst_execute(
     "Linked List",
     test_empty_list();
@@ -82,4 +105,5 @@ tst_execute(
     test_getters();
     test_default_allocator();
     test_large_list();
+    test_insert();
 )

@@ -109,7 +109,7 @@ static Node* ll_empty(Allocator* alctr) {
   return self;
 }
 
-static Node* ll_append(Allocator* alctr, Node* head, T contents) {
+static Node* ll_append(Allocator* alctr, Node* head, const T contents) {
   fcl_nullguard(head, "NULL pointer", NULL);
 
   Allocator* a = __alctr_or_default(alctr);
@@ -169,6 +169,51 @@ static inline T ll_get(const Node* head, size_t index) {
   return current->contents;
 }
 
+static inline int ll_insert(
+    Allocator* alctr,
+    Node* head,
+    size_t index,
+    const T contents) {
+  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+  Allocator* a = __alctr_or_default(alctr);
+  size_t len = ll_length(head);
+  if (index > len) {
+    fcl_log("index exceeds list length");
+    return LL_FAIL;
+  }
+  if (index == len) {
+    ll_append(alctr, head, contents);
+    return LL_OK;
+  }
+
+  Node* to_insert = (Node *)a->alloc(a, sizeof(Node));
+  fcl_nullguard(to_insert, "allocation failed", LL_FAIL);
+  to_insert->contents = contents;
+
+  Node* curr;
+  if (index < len / 2) {
+    curr = head->next;
+    for (size_t i = 0; i < index; i++) {
+      curr = curr->next;
+    }
+  } else {
+    curr = head->prev;
+    for (size_t i = 1; i < len - index; i++) {
+      curr = curr->prev;
+    }
+  }
+
+  to_insert->next = curr;
+  to_insert->prev = curr->prev;
+  curr->prev->next = to_insert;
+  curr->prev = to_insert;
+
+  size_t* size = __llI_size_ptr(head);
+  (*size)++;
+
+  return LL_OK;
+}
+
 static inline int ll_free(Allocator* alctr, Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
   Allocator* a = __alctr_or_default(alctr);
@@ -184,7 +229,6 @@ static inline int ll_free(Allocator* alctr, Node* head) {
   a->free(a, __llI_size_ptr(head));
   return LL_OK;
 }
-
 static Node* ll_from_array(
     Allocator* alctr,
     T array[],
