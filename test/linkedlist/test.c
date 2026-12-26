@@ -22,7 +22,7 @@ testcase(
       ll_append(&a, n, i);
     }
     for (int i = 0; i < 100; i++) {
-      assert(ll_iget(n, i) == i);
+      assert(ll_get(n, i) == i);
     }
 
     assert(ll_length(n) == 100);
@@ -38,9 +38,9 @@ testcase(
     }
     assert(ll_length(n) == 100);
 
-    assert(ll_lget(n) == 99);
-    assert(ll_fget(n) == 0);
-    assert(ll_iget(n, 50) == 50);
+    assert(ll_getl(n) == 99);
+    assert(ll_getf(n) == 0);
+    assert(ll_get(n, 50) == 50);
 )
 
 testcase(
@@ -52,9 +52,9 @@ testcase(
     }
     assert(ll_length(n) == 100);
 
-    assert(ll_lget(n) == 99);
-    assert(ll_fget(n) == 0);
-    assert(ll_iget(n, 50) == 50);
+    assert(ll_getl(n) == 99);
+    assert(ll_getf(n) == 0);
+    assert(ll_get(n, 50) == 50);
 
     ll_free(NULL, n);
 )
@@ -68,9 +68,9 @@ testcase(
     }
     assert(ll_length(n) == 1000);
 
-    assert(ll_lget(n) == 999);
-    assert(ll_fget(n) == 0);
-    assert(ll_iget(n, 500) == 500);
+    assert(ll_getl(n) == 999);
+    assert(ll_getf(n) == 0);
+    assert(ll_get(n, 500) == 500);
 
     ll_free(NULL, n);
 )

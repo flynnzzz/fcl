@@ -136,17 +136,17 @@ static inline size_t ll_length(const Node* head) {
   return *__llI_size_ptr(head);
 }
 
-static inline T ll_lget(const Node* head) {
+static inline T ll_getl(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   return head->prev->contents;
 }
 
-static inline T ll_fget(const Node* head) {
+static inline T ll_getf(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   return head->contents;
 }
 
-static inline T ll_iget(const Node* head, size_t index) {
+static inline T ll_get(const Node* head, size_t index) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   size_t len = ll_length(head);
   if (index >= len) {
