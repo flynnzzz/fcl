@@ -1,8 +1,13 @@
 #include "../linkedlist.h"
+#include <stdio.h>
 #define FCL_ARENA_IMPL
 #include "../arena.h"
 
 ARENA_GLOB_INIT(arena, KiB(1));
+
+int int_to_str(char* buf, size_t size, const int item) {
+  return snprintf(buf, size, "%d", item);
+}
 
 int main() {
   Allocator ar_alctr = ar_allocator(&arena);
@@ -11,7 +16,7 @@ int main() {
 
   puts("-> printing list of int:");
   Node* ll = ll_from_array(&ar_alctr, arr, 3);
-  ll_printd(ll);
+  ll_print(ll, int_to_str);
 
   puts("-> iterating over list of int:");
   Node* curr;

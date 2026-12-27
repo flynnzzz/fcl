@@ -424,7 +424,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     char buffer[ARRAYLIST_PRINTBUF] = "\0";                                    \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
-      const int printed =                                                      \
+      int printed =                                                      \
           (to_string == NULL)                                                  \
               ? snprintf(buffer, ARRAYLIST_PRINTBUF, "%s: %p", #T, &array[i])  \
               : to_string(buffer, ARRAYLIST_PRINTBUF, array[i]);               \
@@ -439,12 +439,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       }                                                                        \
                                                                                \
       if (i == head->length - 1) {                                             \
-        printf("%s ", buffer);                                                 \
+        printf("%s }\n", buffer);                                                 \
       } else {                                                                 \
         printf("%s, ", buffer);                                                \
       }                                                                        \
     }                                                                          \
-    puts("}");                                                                 \
                                                                                \
     return ARRAYLIST_OK;                                                       \
   }                                                                            \

@@ -6,6 +6,7 @@
 #define LL_OK 1
 #define LL_FAIL 0
 #define LL_DEFAULT_CONTENT ((T){0})
+#define LL_PRINTBUF 256
 
 typedef int T;
 
@@ -148,7 +149,7 @@ static inline T ll_getl(const Node* head) {
 
 static inline T ll_getf(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
-  return head->contents;
+  return head->next->contents;
 }
 
 static Node* llH_step_to(const Node* head, size_t index) {
@@ -283,6 +284,40 @@ static Node* ll_from_array(
   return n;
 }
 
+static int ll_print(
+    const Node* head,
+    int (*to_str)(char* buf, size_t size, const T item)) {
+  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+
+  char buffer[LL_PRINTBUF] = "\0";
+  printf("{ ");
+
+  Node* node, *last = head->prev;
+  ll_foreach(node, head) {
+
+    int printed = (to_str == NULL) ?
+      snprintf(buffer, LL_PRINTBUF, "%p", node) :
+      to_str(buffer, LL_PRINTBUF, node->contents);
+
+      if (printed < 0) {
+        fcl_log("string conversion failed");
+        return LL_FAIL;
+      }
+      if (printed >= LL_PRINTBUF) {
+        fcl_log("output truncated, maximum size allowed `LL_PRINTBUF`");
+        return LL_FAIL;
+      }
+
+    if (node == last) {
+      printf("%s }\n", buffer);
+    } else {
+      printf("%s, ", buffer);
+    }
+  }
+
+  return LL_OK;
+}
+
 static void ll_printp(const Node* ll) {
   size_t len = *__llI_size_ptr(ll);
   for (size_t i = 0; i < len; i++) {
@@ -295,7 +330,7 @@ static void ll_printd(const Node* ll) {
   size_t len = *__llI_size_ptr(ll);
   for (size_t i = 0; i < len; i++) {
     ll = ll->next;
-    printf("%zu. %d\n", i, ll->contents);
+    printf("%zu. %d\n", i, (int)ll->contents);
   }
 }
 
