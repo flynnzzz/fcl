@@ -1,7 +1,7 @@
 /*
- * linkedlist.h
+ * listview.h
  *
- * Circular, doubly linked list interface.
+ * Circular, non-owning doubly linked list interface.
  *
  * This implementation makes use of the `hidden header` method by
  * storing metadata in a memory block right before the the first node.
@@ -11,7 +11,7 @@
  * Almost every function from this library requires passing in that first node
  * as argument.
  *
- * `linkedlist`s are *non-owning*, it is responsability of the
+ * `listview`s are *non-owning*, it is responsability of the
  * caller to free eventual allocated items.
  *
  * NOTE: not yet implemented
@@ -64,16 +64,16 @@ typedef int T;
     }                                                                          \
   } while (0)
 
-#define __alctr_or_default(alctr) ((alctr == NULL) ? &llH_default_allocator : alctr)
+#define __alctr_or_default(alctr) ((alctr == NULL) ? &lvH_default_allocator : alctr)
 
-#define ll_foreach(node, head)                                                 \
+#define lv_foreach(node, head)                                                 \
   for ((node) = (head)->next; (node) != (head); (node) = (node)->next)
 
-#define ll_foreach_reverse(node, head)                                         \
+#define lv_foreach_reverse(node, head)                                         \
   for ((node) = (head)->prev; (node) != (head); (node) = (node)->prev)
 
-#define ll_iforeach(i, head)                                                   \
-  for ((i) = 0; (i) < ll_length(head); (i)++)
+#define lv_iforeach(i, head)                                                   \
+  for ((i) = 0; (i) < lv_length(head); (i)++)
 
 #ifndef FCL_ALLOCATOR
 #define FCL_ALLOCATOR
@@ -114,7 +114,7 @@ typedef struct fcl_alctr {
 
 #endif
 
-static inline void* llH_default_alloc(
+static inline void* lvH_default_alloc(
     const Allocator* self,
     size_t size) {
   /* [[ unused ]] */
@@ -122,7 +122,7 @@ static inline void* llH_default_alloc(
   return malloc(size);
 }
 
-static inline int llH_default_free(
+static inline int lvH_default_free(
     const Allocator* self,
     void* ptr) {
   /* [[ unused ]] */
@@ -132,18 +132,18 @@ static inline int llH_default_free(
   return LL_OK;
 }
 
-static inline int llH_default_clear(const Allocator* self) {
+static inline int lvH_default_clear(const Allocator* self) {
   /* [[ unused ]] */
   (void)self;
   fcl_log("No-op");
   return LL_FAIL;
 }
 
-static Allocator llH_default_allocator = {
+static Allocator lvH_default_allocator = {
   .contex = NULL,
-  .alloc = llH_default_alloc,
-  .free = llH_default_free,
-  .clear = llH_default_clear,
+  .alloc = lvH_default_alloc,
+  .free = lvH_default_free,
+  .clear = lvH_default_clear,
 };
 
 typedef struct fcl_node {
@@ -152,7 +152,7 @@ typedef struct fcl_node {
 } Node;
 
 static inline size_t*
-__llI_size_ptr(const Node* head) { return (size_t *)head - 1; }
+__lvI_size_ptr(const Node* head) { return (size_t *)head - 1; }
 
 
 /*
@@ -161,7 +161,7 @@ __llI_size_ptr(const Node* head) { return (size_t *)head - 1; }
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
  */
-static Node* ll_empty(const Allocator* alctr) {
+static Node* lv_empty(const Allocator* alctr) {
   const Allocator* a = __alctr_or_default(alctr);
   size_t* size = (size_t *)a->alloc(a, sizeof(size_t) + sizeof(Node));
   fcl_nullguard(size, "NULL pointer", NULL);
@@ -182,7 +182,7 @@ static Node* ll_empty(const Allocator* alctr) {
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
  */
-static Node* ll_append(
+static Node* lv_append(
     const Allocator* alctr,
     Node* head, const T contents) {
   fcl_nullguard(head, "NULL pointer", NULL);
@@ -201,7 +201,7 @@ static Node* ll_append(
 
   head->prev = new_node;
 
-  size_t* size = __llI_size_ptr(head);
+  size_t* size = __lvI_size_ptr(head);
   (*size)++;
 
   return new_node;
@@ -210,15 +210,15 @@ static Node* ll_append(
 /*
  * Returns the length of a linked list.
  */
-static inline size_t ll_length(const Node* head) {
+static inline size_t lv_length(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
-  return *__llI_size_ptr(head);
+  return *__lvI_size_ptr(head);
 }
 
 /*
  * Returns the last item of a linked list.
  */
-static inline T ll_getl(const Node* head) {
+static inline T lv_getl(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   return head->prev->contents;
 }
@@ -226,7 +226,7 @@ static inline T ll_getl(const Node* head) {
 /*
  * Returns the first item of a linked list.
  */
-static inline T ll_getf(const Node* head) {
+static inline T lv_getf(const Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   return head->next->contents;
 }
@@ -234,9 +234,9 @@ static inline T ll_getf(const Node* head) {
 /*
  * Returns the node at `index`.
  */
-static Node* llH_step_to(const Node* head, size_t index) {
+static Node* lvH_step_to(const Node* head, size_t index) {
   fcl_nullguard(head, "NULL pointer", NULL);
-  size_t len = ll_length(head);
+  size_t len = lv_length(head);
 
   Node* current = (Node*)head;
   if (index < len / 2) {
@@ -256,14 +256,14 @@ static Node* llH_step_to(const Node* head, size_t index) {
 /*
  * Returns the item at `index`.
  */
-static inline T ll_get(const Node* head, size_t index) {
+static inline T lv_get(const Node* head, size_t index) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
-  size_t len = ll_length(head);
+  size_t len = lv_length(head);
   if (index >= len) {
     fcl_log("index exceeds list length");
     return LL_DEFAULT_CONTENT;
   }
-  Node* found = llH_step_to(head, index);
+  Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
@@ -279,20 +279,20 @@ static inline T ll_get(const Node* head, size_t index) {
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
  */
-static int ll_insert(
+static int lv_insert(
     const Allocator* alctr,
     Node* head,
     size_t index,
     const T contents) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
   const Allocator* a = __alctr_or_default(alctr);
-  size_t len = ll_length(head);
+  size_t len = lv_length(head);
   if (index > len) {
     fcl_log("index exceeds list length");
     return LL_FAIL;
   }
   if (index == len) {
-    ll_append(alctr, head, contents);
+    lv_append(alctr, head, contents);
     return LL_OK;
   }
 
@@ -300,7 +300,7 @@ static int ll_insert(
   fcl_nullguard(to_insert, "allocation failed", LL_FAIL);
   to_insert->contents = contents;
 
-  Node* found = llH_step_to(head, index);
+  Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
@@ -312,7 +312,7 @@ static int ll_insert(
   found->prev->next = to_insert;
   found->prev = to_insert;
 
-  size_t* size = __llI_size_ptr(head);
+  size_t* size = __lvI_size_ptr(head);
   (*size)++;
 
   return LL_OK;
@@ -321,14 +321,14 @@ static int ll_insert(
 /*
  * Remove an item at `index`.
  */
-static inline T ll_rm(Node* head, size_t index) {
+static inline T lv_rm(Node* head, size_t index) {
   fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
-  if (index >= ll_length(head)) {
+  if (index >= lv_length(head)) {
     fcl_log("index exceeds list length");
     return LL_DEFAULT_CONTENT;
   }
 
-  Node* found = llH_step_to(head, index);
+  Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
@@ -338,7 +338,7 @@ static inline T ll_rm(Node* head, size_t index) {
   found->prev->next = found->next;
   found->next->prev = found->prev;
 
-  size_t* size = __llI_size_ptr(head);
+  size_t* size = __lvI_size_ptr(head);
   (*size)--;
 
   return found->contents;
@@ -347,13 +347,13 @@ static inline T ll_rm(Node* head, size_t index) {
 /*
  * Free memory occupied by a linked list.
  *
- * NOTE: `linkedlist`s are *non-owning*, it is responsability of the
+ * NOTE: `listview`s are *non-owning*, it is responsability of the
  * caller to free eventual allocated items.
  */
-static int ll_free(const Allocator* alctr, Node* head) {
+static int lv_free(const Allocator* alctr, Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
   const Allocator* a = __alctr_or_default(alctr);
-  size_t len = ll_length(head);
+  size_t len = lv_length(head);
 
   Node* curr = head->next;
   for (size_t i = 0; i < len; i++) {
@@ -362,7 +362,7 @@ static int ll_free(const Allocator* alctr, Node* head) {
     curr = next;
   }
 
-  a->free(a, __llI_size_ptr(head));
+  a->free(a, __lvI_size_ptr(head));
   return LL_OK;
 }
 
@@ -371,19 +371,19 @@ static int ll_free(const Allocator* alctr, Node* head) {
  *
  * Returns `NULL` on failure.
  */
-static Node* ll_from_array(
+static Node* lv_from_array(
     const Allocator* alctr,
     const T array[],
     size_t len) {
   fcl_nullguard(array, "NULL pointer", NULL);
 
   const Allocator* a = __alctr_or_default(alctr);
-  Node* n = ll_empty(a);
+  Node* n = lv_empty(a);
 
   fcl_nullguard(n, "allocation failed", NULL);
 
   for (size_t i = 0; i < len; i++) {
-    ll_append(a, n, array[i]);
+    lv_append(a, n, array[i]);
   }
 
   return n;
@@ -394,12 +394,12 @@ static Node* ll_from_array(
  *
  * Returns `NULL` on failure.
  */
-static T* ll_to_array(
+static T* lv_to_array(
     const Allocator* alctr,
     const Node* head) {
   fcl_nullguard(head, "NULL pointer", NULL);
 
-  size_t len = ll_length(head);
+  size_t len = lv_length(head);
   const Allocator* a = __alctr_or_default(alctr);
 
   T* n = (T *)a->alloc(a, sizeof(T) * len);
@@ -407,7 +407,7 @@ static T* ll_to_array(
 
   size_t i = 0;
   Node* node;
-  ll_foreach(node, head) {
+  lv_foreach(node, head) {
     n[i] = node->contents;
     i++;
   }
@@ -423,7 +423,7 @@ static T* ll_to_array(
  *                                                                           
  * Returns generic error codes `LL_OK` / `LL_FAIL`.            
  */                                                                          
-static int ll_print(
+static int lv_print(
     const Node* head,
     int (*to_str)(char* buf, size_t size, const T item)) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);
@@ -432,7 +432,7 @@ static int ll_print(
   printf("{ ");
 
   Node* node, *last = head->prev;
-  ll_foreach(node, head) {
+  lv_foreach(node, head) {
 
     int printed = (to_str == NULL) ?
       snprintf(buffer, LL_PRINTBUF, "%p", node) :

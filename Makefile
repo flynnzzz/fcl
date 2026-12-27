@@ -17,8 +17,8 @@ LOGFILE := $(LOGDIR)/debug.log
 
 # --- Targets ---
 
-APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional linkedlist)
-TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge linkedlist)
+APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview)
+TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge listview)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
@@ -43,7 +43,7 @@ $(BINDIR)/arena: $(SHOWDIR)/arena.c $(SRCDIR)/arena.h | $(BINDIR)
 $(BINDIR)/optional: $(SHOWDIR)/optional.c $(SRCDIR)/arena.h | $(BINDIR)
 	$(COMPILE)
 
-$(BINDIR)/linkedlist: $(SHOWDIR)/linkedlist.c $(SRCDIR)/arena.h | $(BINDIR)
+$(BINDIR)/listview: $(SHOWDIR)/listview.c $(SRCDIR)/arena.h | $(BINDIR)
 	$(COMPILE)
 
 # --- Test binaries ---
@@ -60,7 +60,7 @@ $(BINDIR)/ar_test: $(TESTDIR)/arena/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | 
 $(BINDIR)/ar_test_edge: $(TESTDIR)/arena/edge.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
 	$(COMPILE)
 
-$(BINDIR)/ll_test: $(TESTDIR)/linkedlist/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
+$(BINDIR)/lv_test: $(TESTDIR)/listview/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
 	$(COMPILE)
 
 # --- Valgrind runs ---
@@ -79,7 +79,7 @@ av-test: $(BINDIR)/av_test_int $(BINDIR)/av_test_person | $(LOGDIR)
 ar-test: $(BINDIR)/ar_test $(BINDIR)/ar_test_edge | $(LOGDIR)
 	$(call run_valgrind,$^)
 
-ll-test: $(BINDIR)/ll_test | $(LOGDIR)
+lv-test: $(BINDIR)/lv_test | $(LOGDIR)
 	$(call run_valgrind,$^)
 
 # --- Run showcase programs ---
@@ -93,7 +93,7 @@ arena: $(BINDIR)/arena
 optional: $(BINDIR)/optional
 	./$<
 
-linkedlist: $(BINDIR)/linkedlist
+listview: $(BINDIR)/listview
 	./$<
 
 clean:

@@ -1,7 +1,7 @@
 /*
  * arrayview.h
  *
- * Dynamic array interface.
+ * Dynamic, non owning array interface.
  *
  * This implementation makes use of the `hidden header` method by
  * storing metadata in a memory block right before the the first item.

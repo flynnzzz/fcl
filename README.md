@@ -13,44 +13,44 @@ It is composed of single header `STB style` modules, each file is self sufficien
 
 ## Contents
 
-### arraylist.h
+### arrayview.h
 
 Generic, type safe and non-owning dynamic arrays.
 
 #### Quickstart
 
-- `al_define()` -> Define arraylist for the specified type. Generator macro.
-- `al_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
-- `al_push_*()` -> Appends an item to the tail an array.
-- `al_rmat_*()` -> Removes item at the specified index.
-- `al_free()` -> Frees an arraylist and it's contents. Arraylist destructor.
+- `av_define()` -> Define arrayview for the specified type. Generator macro.
+- `av_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
+- `av_push_*()` -> Appends an item to the tail an array.
+- `av_rmat_*()` -> Removes item at the specified index.
+- `av_free()` -> Frees an arrayview and it's contents. Arraylist destructor.
 
-All normal array operations are allowed as `arraylists` are indistinguishable from native arrays.
+All normal array operations are allowed as `arrayviews` are indistinguishable from native arrays.
 
 #### Usage Example
 
 ```c
 
-#define FCL_ARRAYLIST_IMPL
-#include "arraylist.h"
+#define FCL_ARRAYVIEW_IMPL
+#include "arrayview.h"
 #include <stdio.h>
 
-ARRAYLIST_DEFINE(int, int);
+ARRAYVIEW_DEFINE(int, int);
 
 int to_str_callback(char *buff, size_t size, int item) {
   return snprintf(buff, size, "%d", item);
 }
 
 int main() {
-  int *array = al_empty_int();
+  int *array = av_empty_int();
 
   for (int i = -3; i < 5; i++)
-    al_push_int(&array, i);
+    av_push_int(&array, i);
 
-  puts("-> int arraylist:");
-  al_print_int(array, to_str_callback);
+  puts("-> int arrayview:");
+  av_print_int(array, to_str_callback);
 
-  al_free(array);
+  av_free(array);
   return 0;
 }
 ```
