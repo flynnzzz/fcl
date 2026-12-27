@@ -352,6 +352,8 @@ static int ll_free(Allocator* alctr, Node* head) {
 
 /*
  * Create a linked list from an array.
+ *
+ * Returns `NULL` on failure.
  */
 static Node* ll_from_array(
     Allocator* alctr,
@@ -371,6 +373,31 @@ static Node* ll_from_array(
   return n;
 }
 
+/*
+ * Create an array list from a linked list.
+ *
+ * Returns `NULL` on failure.
+ */
+static T* ll_to_array(
+    Allocator* alctr,
+    Node* head) {
+  fcl_nullguard(head, "NULL pointer", NULL);
+
+  size_t len = ll_length(head);
+  Allocator* a = __alctr_or_default(alctr);
+
+  T* n = (T *)a->alloc(a, sizeof(T) * len);
+  fcl_nullguard(n, "allocation failed", NULL);
+
+  size_t i = 0;
+  Node* node;
+  ll_foreach(node, head) {
+    n[i] = node->contents;
+    i++;
+  }
+
+  return n;
+}
 /*                                                                           
  * Print the contents of a linked list, followed by a newline separator.      
  *                                                                           
@@ -412,22 +439,6 @@ static int ll_print(
   }
 
   return LL_OK;
-}
-
-static void ll_printp(const Node* ll) {
-  size_t len = *__llI_size_ptr(ll);
-  for (size_t i = 0; i < len; i++) {
-    ll = ll->next;
-    printf("%zu. %p\n", i, &ll->contents);
-  }
-}
-
-static void ll_printd(const Node* ll) {
-  size_t len = *__llI_size_ptr(ll);
-  for (size_t i = 0; i < len; i++) {
-    ll = ll->next;
-    printf("%zu. %d\n", i, (int)ll->contents);
-  }
 }
 
 #endif

@@ -12,7 +12,7 @@ int int_to_str(char* buf, size_t size, const int item) {
 int main() {
   Allocator ar_alctr = ar_allocator(&arena);
 
-  int arr[] = { 1, 2, 3 };
+  T arr[] = { 1, 2, 3 };
 
   puts("-> printing list of int:");
   Node* ll = ll_from_array(&ar_alctr, arr, 3);
@@ -32,11 +32,12 @@ int main() {
   }
   puts("");
 
-  Node* ll2 = ll_empty(NULL);
-  ll_append(NULL, ll2, 1);
-  ll_append(NULL, ll2, 1);
-  ll_append(NULL, ll2, 1);
-  ll_free(NULL, ll2);
+  puts("-> list to array:");
+  T* array = ll_to_array(&ar_alctr, ll);
+  ll_iforeach(i, ll) {
+    printf("%d ", array[i]);
+  }
+  puts("");
 
   return 0;
 }
