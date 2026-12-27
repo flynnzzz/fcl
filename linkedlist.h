@@ -5,6 +5,7 @@
 
 #define LL_OK 1
 #define LL_FAIL 0
+#define LL_DEFAULT_CONTENT ((T){0})
 
 typedef int T;
 
@@ -21,7 +22,11 @@ typedef int T;
 
 #define __alctr_or_default(alctr) ((alctr == NULL) ? &llH_default_allocator : alctr)
 
-#define LL_DEFAULT_CONTENT ((T){0})
+#define ll_foreach(node, head)                                                 \
+  for ((node) = (head)->next; (node) != (head); (node) = (node)->next)
+
+#define ll_iforeach(i, head)                                                   \
+  for ((i) = 0; (i) < ll_length(head); (i)++)
 
 #ifndef FCL_ALLOCATOR
 #define FCL_ALLOCATOR

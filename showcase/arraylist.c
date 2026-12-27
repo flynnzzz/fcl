@@ -72,7 +72,7 @@ int main() {
   puts("-> foreach index macro:");
   size_t i;
   al_iforeach(i, array) {
-      printf("%d ", array[i]);
+      printf("%zu: %d\t", i, array[i]);
   }
   puts("");
 
