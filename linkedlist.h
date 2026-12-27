@@ -66,6 +66,9 @@ typedef int T;
 #define ll_foreach(node, head)                                                 \
   for ((node) = (head)->next; (node) != (head); (node) = (node)->next)
 
+#define ll_foreach_reverse(node, head)                                         \
+  for ((node) = (head)->prev; (node) != (head); (node) = (node)->prev)
+
 #define ll_iforeach(i, head)                                                   \
   for ((i) = 0; (i) < ll_length(head); (i)++)
 

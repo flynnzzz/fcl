@@ -25,6 +25,12 @@ int main() {
   }
   puts("");
 
+  puts("-> iterating over list of int in reverse:");
+  ll_foreach_reverse(curr, ll) {
+    printf("%d ", curr->contents);
+  }
+  puts("");
+
   puts("-> iterating over list of int with index:");
   size_t i;
   ll_iforeach(i, ll) {
