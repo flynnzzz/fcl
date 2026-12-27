@@ -72,8 +72,8 @@
     }                                                                          \
   } while (0)
 
-#define alH_skiphead(head) ((void *)((al_head *)(head) + 1))
-#define alH_head(array) ((al_head *)(array) - 1)
+#define __alI_skiphead(head) ((void *)((al_head *)(head) + 1))
+#define __alI_gethead(array) ((al_head *)(array) - 1)
 
 typedef struct fcl_al_head {
   size_t length, capacity;
@@ -95,7 +95,7 @@ static inline int alH_fail(int code) {
  */
 static inline size_t al_length(const void *array) {
   fcl_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
-  return alH_head(array)->length;
+  return __alI_gethead(array)->length;
 }
 
 /*
@@ -103,7 +103,7 @@ static inline size_t al_length(const void *array) {
  */
 static inline size_t al_capacity(const void *array) {
   fcl_nullguard(array, "NULL pointer", ARRAYLIST_SIZEFAIL);
-  return alH_head(array)->capacity;
+  return __alI_gethead(array)->capacity;
 }
 
 /*
@@ -116,7 +116,7 @@ static inline size_t al_capacity(const void *array) {
  */
 static inline int al_free(void *array) {
   fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);
-  free(alH_head(array));
+  free(__alI_gethead(array));
   return ARRAYLIST_OK;
 }
 
@@ -151,7 +151,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     head->capacity = capacity;                                                 \
     head->length = 0;                                                          \
                                                                                \
-    return (T *)alH_skiphead(head);                                            \
+    return (T *)__alI_skiphead(head);                                          \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -180,7 +180,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       fcl_log("`capacity` exceeds maximum capacity");                          \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
-    al_head *head = alH_head(*arrptr), *new_head;                              \
+    al_head *head = __alI_gethead(*arrptr), *new_head;                         \
     size_t oldlen = head->length;                                              \
                                                                                \
     capacity = (capacity == 0) ? ARRAYLIST_INIT_CAPACITY : capacity;           \
@@ -194,7 +194,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     new_head->capacity = capacity;                                             \
     new_head->length = (capacity < oldlen) ? capacity : oldlen;                \
                                                                                \
-    *arrptr = (T *)alH_skiphead(new_head);                                     \
+    *arrptr = (T *)__alI_skiphead(new_head);                                   \
     alH_set(*arrptr, 0, al_length(*arrptr), al_capacity(*arrptr), sizeof(T));  \
     return ARRAYLIST_OK;                                                       \
   }                                                                            \
@@ -208,11 +208,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     fcl_nullguard(arrptr, "NULL pointer", ARRAYLIST_FAIL);                     \
     fcl_nullguard(*arrptr, "pointer to array points to NULL", ARRAYLIST_FAIL); \
     if (alH_maxcap(T) / ARRAYLIST_GROWTH_FACTOR <=                             \
-        alH_head(*arrptr)->capacity) {                                         \
+        __alI_gethead(*arrptr)->capacity) {                                    \
       fcl_log("arraylist cannot grow further");                                \
       return ARRAYLIST_FAIL;                                                   \
     }                                                                          \
-    return al_resize_##name(arrptr, alH_head(*arrptr)->capacity *              \
+    return al_resize_##name(arrptr, __alI_gethead(*arrptr)->capacity *         \
                                         ARRAYLIST_GROWTH_FACTOR);              \
   }                                                                            \
                                                                                \
@@ -227,7 +227,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
                                                                                \
     T *array = *arrptr;                                                        \
                                                                                \
-    al_head *head = alH_head(array);                                           \
+    al_head *head = __alI_gethead(array);                                      \
     if (head->length + 1 >= alH_maxcap(T)) {                                   \
       fcl_log("array reached maximum capacity");                               \
       return ARRAYLIST_FAIL;                                                   \
@@ -239,7 +239,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       array = *arrptr;                                                         \
     }                                                                          \
                                                                                \
-    array[alH_head(array)->length++] = (T)item;                                \
+    array[__alI_gethead(array)->length++] = (T)item;                           \
                                                                                \
     return ARRAYLIST_OK;                                                       \
   }                                                                            \
@@ -313,7 +313,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     memmove(&array[index], &array[index + 1],                                  \
             sizeof(T) * (al_length(array) - index));                           \
     memset(array + al_length(array) - 1, 0, sizeof(T));                        \
-    alH_head(array)->length--;                                                 \
+    __alI_gethead(array)->length--;                                            \
                                                                                \
     *code = ARRAYLIST_OK;                                                      \
     return removed;                                                            \
@@ -376,7 +376,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
                                                                                \
         size_t remaining = (al_length(array) - i - n_found);                   \
         memmove(&array[i], &array[i + n_found], sizeof(T) * remaining);        \
-        alH_head(array)->length -= n_found;                                    \
+        __alI_gethead(array)->length -= n_found;                               \
         removed += n_found;                                                    \
       } else                                                                   \
         i++;                                                                   \
@@ -419,11 +419,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       T array[], int (*to_string)(char *buf, size_t size, const T item)) {     \
     fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
                                                                                \
-    al_head *head = alH_head(array);                                           \
+    al_head *head = __alI_gethead(array);                                      \
     char buffer[ARRAYLIST_PRINTBUF] = "\0";                                    \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
-      int printed =                                                      \
+      int printed =                                                            \
           (to_string == NULL)                                                  \
               ? snprintf(buffer, ARRAYLIST_PRINTBUF, "%s: %p", #T, &array[i])  \
               : to_string(buffer, ARRAYLIST_PRINTBUF, array[i]);               \
@@ -438,7 +438,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       }                                                                        \
                                                                                \
       if (i == head->length - 1) {                                             \
-        printf("%s }\n", buffer);                                                 \
+        printf("%s }\n", buffer);                                              \
       } else {                                                                 \
         printf("%s, ", buffer);                                                \
       }                                                                        \
@@ -455,7 +455,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   static inline int al_clear_##name(T array[]) {                               \
     fcl_nullguard(array, "NULL pointer", ARRAYLIST_FAIL);                      \
     alH_set(array, 0, 0, al_length(array), sizeof(T));                         \
-    alH_head(array)->length = 0;                                               \
+    __alI_gethead(array)->length = 0;                                          \
     return ARRAYLIST_OK;                                                       \
   }                                                                            \
                                                                                \
@@ -469,7 +469,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     if (!copy) {                                                               \
       return NULL;                                                             \
     }                                                                          \
-    alH_head(copy)->length = alH_head(array)->length;                          \
+    __alI_gethead(copy)->length = __alI_gethead(array)->length;                \
     for (size_t i = 0; i < al_length(array); i++)                              \
       copy[i] = array[i];                                                      \
                                                                                \
