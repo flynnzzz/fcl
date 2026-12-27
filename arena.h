@@ -321,25 +321,25 @@ typedef struct fcl_alctr {
 /*
  * Allocator function.
  */
-  void *(*alloc)(struct fcl_alctr *self, size_t size);
+  void *(*alloc)(const struct fcl_alctr *self, size_t size);
 /*
  * Freeing function.
  */
-  int (*free)(struct fcl_alctr* self, void *ptr);
+  int (*free)(const struct fcl_alctr* self, void *ptr);
 /*
  * Contex clearing function.
  */
-  int (*clear)(struct fcl_alctr* self);
+  int (*clear)(const struct fcl_alctr* self);
 } Allocator;
 
 #endif
 
-static inline void* arH_allocator_alloc(Allocator* self, size_t size) {
+static inline void* arH_allocator_alloc(const Allocator* self, size_t size) {
   fcl_nullguard(self, "NULL pointer", NULL);
   return ar_malloc((Arena*)self->contex, size);
 }
 
-static int arH_allocator_free(Allocator* self, void* ptr) {
+static int arH_allocator_free(const Allocator* self, void* ptr) {
   fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
   fcl_nullguard(ptr, "NULL pointer", ARENA_FAIL);
 
@@ -351,7 +351,7 @@ static int arH_allocator_free(Allocator* self, void* ptr) {
   return ARENA_FAIL;
 }
 
-static inline int arH_allocator_clear(Allocator* self) {
+static inline int arH_allocator_clear(const Allocator* self) {
   fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
   return ar_clear((Arena*)self->contex);
 }
