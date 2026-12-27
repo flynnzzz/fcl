@@ -1,0 +1,1352 @@
+/*
+ * test_person.c
+ *
+ * Test cases for a custom `Person` struct type.
+ * Written with the help of a coding agent running locally.
+ */
+
+#define FCL_ARRAYVIEW_IMPL
+#include "../../arrayview.h"
+#include <assert.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define TEST(name)                                                             \
+  printf("Running %s... ", #name);                                             \
+  fflush(stdout);
+#define PASS() printf(" > PASSED\n")
+
+typedef struct person_t {
+  const char *name, *surname;
+  char id[9];
+  int age;
+  float salary;
+} Person;
+
+typedef Person T;
+
+static Person people[] = {
+    (Person){"alvin", "chipmunk", "02345678", 14, 0},
+    (Person){"simon", "chipmunk", "12345678", 14, 0},
+    (Person){"theodore", "chipmunk", "22345678", 12, 0},
+    (Person){"marin", "kitagawa", "00000001", 15, 1300},
+    (Person){"flavio", "minecraft", "11945698", 12, 0},
+    (Person){"mario", "mario", "34567800", 45, 1680},
+    (Person){"luigi", "mario", "16780011", 43, 1890},
+    (Person){"two", "birds", "22222222", 6, 0},
+    (Person){"one", "stone", "11111111", 232132371, 0},
+    (Person){"foo", "bar", "49234412", 0, 0},
+};
+
+ARRAYVIEW_DEFINE(T, Person);
+
+static int err = 0;
+
+static int person_cmp(const T a, const T b) {
+  return memcmp(a.id, b.id, sizeof a.id);
+}
+
+static int person_eq(const T a, const T b) { return person_cmp(a, b) == 0; }
+
+static int person_is_zero(const T p) {
+  static const char empty_id[9] = {0};
+  return p.name == NULL && p.surname == NULL && p.age == 0 &&
+         p.salary == 0.0f && memcmp(p.id, empty_id, sizeof p.id) == 0;
+}
+
+static T make_person(int value) {
+  T p;
+  memset(&p, 0, sizeof p);
+  p.name = "generated";
+  p.surname = "person";
+  p.age = value;
+
+  unsigned long long magnitude =
+      (unsigned long long)(value < 0 ? -(long long)value : value) % 10000000ull;
+  int start = 0;
+  if (value < 0) {
+    p.id[0] = '-';
+    start = 1;
+  }
+  for (int i = 7; i >= start; --i) {
+    p.id[i] = (char)('0' + magnitude % 10ull);
+    magnitude /= 10ull;
+  }
+  return p;
+}
+
+int person_to_string(const T t, char *buf) {
+  return snprintf(buf, 32, "%s %s, age %d", t.name, t.surname, t.age);
+}
+
+static void test_empty_array() {
+  TEST("test_empty_array");
+
+  T *array = av_empty_T();
+
+  assert(array != NULL);
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_new_array() {
+  TEST("test_new_array");
+
+  T *array = av_empty_T();
+  assert(av_length(array) == 0);
+  assert(av_free(array));
+
+  array = av_new_T(0);
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
+  assert(av_free(array));
+
+  array = av_new_T(ARRAYVIEW_INIT_CAPACITY);
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
+  assert(av_free(array));
+
+  array = av_new_T(44);
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == 44);
+  assert(av_free(array));
+
+  PASS();
+}
+
+static void test_push_basic() {
+  TEST("test_push_basic");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[0]);
+  assert(av_length(array) == 1);
+  assert(person_eq(array[0], people[0]));
+
+  av_push_T(&array, people[1]);
+  assert(av_length(array) == 2);
+  assert(person_eq(array[1], people[1]));
+
+  av_push_T(&array, people[3]);
+  assert(av_length(array) == 3);
+  assert(person_eq(array[2], people[3]));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_push_capacity_growth() {
+  TEST("test_push_capacity_growth");
+
+  T *array = av_empty_T();
+
+  for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY; i++) {
+    T p = make_person((int)i);
+    av_push_T(&array, p);
+    assert(av_length(array) == i + 1);
+    assert(person_eq(array[i], p));
+  }
+
+  size_t originav_capacity = av_capacity(array);
+  for (size_t i = ARRAYVIEW_INIT_CAPACITY; i < ARRAYVIEW_INIT_CAPACITY + 10; i++) {
+    T p = make_person((int)i);
+    av_push_T(&array, p);
+    assert(av_length(array) == i + 1);
+    assert(person_eq(array[i], p));
+    assert(av_capacity(array) >= originav_capacity);
+  }
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_by_value_first_occurrence() {
+  TEST("test_remove_by_value_first_occurrence");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[1]);
+  av_push_T(&array, people[2]);
+  av_push_T(&array, people[1]);
+  av_push_T(&array, people[3]);
+  av_push_T(&array, people[1]);
+
+  assert(av_length(array) == 5);
+
+  av_rm_T(array, people[1], NULL, &err);
+  assert(av_length(array) == 4);
+  assert(person_is_zero(array[av_length(array)]));
+
+  assert(person_eq(array[0], people[2]));
+  assert(person_eq(array[1], people[1]));
+  assert(person_eq(array[2], people[3]));
+  assert(person_eq(array[3], people[1]));
+
+  PASS();
+  assert(av_free(array));
+}
+
+static void test_remove_nonexistent_value() {
+  TEST("test_remove_nonexistent_value");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[1]);
+  assert(av_length(array) == 1);
+
+  assert(person_is_zero(av_rm_T(array, (Person){}, NULL, &err)));
+
+  assert(av_length(array) == 1);
+  assert(person_eq(array[0], people[1]));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_more_occurrences() {
+  TEST("test_remove_all_occurrences");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[5]);
+  av_push_T(&array, people[3]);
+  av_push_T(&array, people[5]);
+  av_push_T(&array, people[7]);
+  av_push_T(&array, people[5]);
+
+  assert(av_length(array) == 5);
+
+  av_rm_T(array, people[5], NULL, &err);
+  av_rm_T(array, people[5], NULL, &err);
+
+  assert(av_length(array) == 3);
+  assert(person_eq(array[0], people[3]));
+  assert(person_eq(array[1], people[7]));
+  assert(person_eq(array[2], people[5]));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_iremove_basic() {
+  TEST("test_iremove_basic");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[1]);
+  av_push_T(&array, people[2]);
+  av_push_T(&array, people[3]);
+  av_push_T(&array, people[4]);
+  av_push_T(&array, people[5]);
+
+  assert(av_length(array) == 5);
+
+  // Remove element at index 2 (people[3])
+  av_rmat_T(array, 2, &err);
+
+  assert(av_length(array) == 4);
+  assert(person_eq(array[2], people[4])); // Element shifted from index 3
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_iremove_first_and_last() {
+  TEST("test_iremove_first_and_last");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[1]);
+  av_push_T(&array, people[2]);
+  av_push_T(&array, people[3]);
+  av_push_T(&array, people[4]);
+  av_push_T(&array, people[5]);
+
+  assert(av_length(array) == 5);
+
+  av_rmat_T(array, 0, &err);
+  assert(av_length(array) == 4);
+  assert(person_eq(array[0], people[2]));
+
+  av_rmat_T(array, 3, &err);
+  assert(av_length(array) == 3);
+  assert(person_eq(array[2], people[4]));
+
+  av_rmat_T(array, 1, &err);
+  assert(av_length(array) == 2);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_iremove_empty_array() {
+  TEST("test_iremove_empty_array");
+
+  T *array = av_empty_T();
+  assert(person_is_zero(av_rm_T(array, people[0], NULL, &err)));
+  assert(person_is_zero(av_rm_T(array, (Person){.name = "zzz"}, NULL, &err)));
+  assert(person_is_zero(av_rm_T(array, (Person){.name = "lll"}, NULL, &err)));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_iremove_middle_element() {
+  TEST("test_iremove_middle_element");
+
+  T *array = av_empty_T();
+
+  av_push_T(&array, people[1]);
+  av_push_T(&array, people[2]);
+  av_push_T(&array, people[3]);
+  av_push_T(&array, people[4]);
+  av_push_T(&array, people[5]);
+
+  assert(av_length(array) == 5);
+
+  av_rmat_T(array, 2, &err);
+
+  assert(av_length(array) == 4);
+  assert(person_eq(array[1], people[2]));
+  assert(person_eq(array[2], people[4])); // Was at index 3
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_push_remove_same_value() {
+  TEST("test_push_remove_same_value");
+
+  T *array = av_empty_T();
+  T p = make_person(10);
+
+  av_push_T(&array, p);
+  assert(av_length(array) == 1);
+  assert(person_eq(av_rm_T(array, p, NULL, &err), p));
+  assert(av_length(array) == 0);
+
+  av_push_T(&array, p);
+  assert(av_length(array) == 1);
+  assert(person_eq(av_rm_T(array, p, NULL, &err), p));
+  assert(av_length(array) == 0);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_push_remove_T() {
+  TEST("test_push_remove_T");
+
+  T *array = av_empty_T();
+  T p1 = make_person(1);
+  T p2 = make_person(2);
+  T p3 = make_person(3);
+  T p4 = make_person(4);
+
+  av_push_T(&array, p1);
+  av_push_T(&array, p2);
+  av_push_T(&array, p3);
+
+  assert(av_length(array) == 3);
+
+  // Remove middle value
+  av_rm_T(array, p2, NULL, &err);
+  assert(av_length(array) == 2);
+  assert(person_eq(array[0], p1));
+  assert(person_eq(array[1], p3));
+
+  // Insert another value
+  av_push_T(&array, p4);
+  assert(av_length(array) == 3);
+  assert(person_eq(array[1], p3));
+  assert(person_eq(array[2], p4));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_capacity_boundary() {
+  TEST("test_capacity_boundary");
+
+  T *array = av_empty_T();
+
+  // Insert many elements to near capacity
+  for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY - 1; i++) {
+    av_push_T(&array, make_person((int)i));
+  }
+
+  assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY - 1);
+  assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
+
+  // Insert one more to trigger growth
+  av_push_T(&array, make_person(ARRAYVIEW_INIT_CAPACITY - 1));
+
+  assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY);
+  assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_at_boundary() {
+  TEST("test_remove_at_boundary");
+
+  T *array = av_empty_T();
+
+  for (size_t i = 1; i <= 5; i++) {
+    av_push_T(&array, make_person((int)i));
+  }
+  assert(av_length(array) == 5);
+
+  // Remove last element
+  av_rm_T(array, make_person(5), NULL, &err);
+  assert(av_length(array) == 4);
+
+  // Remove new last element
+  av_rm_T(array, make_person(4), NULL, &err);
+  assert(av_length(array) == 3);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_iremove_out_of_bounds() {
+  TEST("test_iremove_out_of_bounds");
+
+  T *array = av_empty_T();
+
+  for (size_t i = 0; i < 10; i++) {
+    av_push_T(&array, make_person((int)i));
+  }
+  assert(av_length(array) == 10);
+
+  assert(person_is_zero(av_rmat_T(array, (size_t)-1, &err)));
+  assert(av_length(array) == 10); // Should still be 10
+
+  assert(person_is_zero(av_rmat_T(array, 99, &err)));
+  assert(av_length(array) == 10); // Should still be 10
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_first_occurrence_edge_case() {
+  TEST("test_remove_first_occurrence_edge_case");
+
+  T *array = av_empty_T();
+  T p = make_person(42);
+
+  // All elements are the same value
+  for (size_t i = 0; i < 5; i++) {
+    av_push_T(&array, p);
+  }
+
+  assert(av_length(array) == 5);
+
+  // Remove should only remove first occurrence
+  av_rm_T(array, p, NULL, &err);
+
+  assert(av_length(array) == 4);
+  assert(person_eq(array[0], p)); // Still has `p` at index 0
+
+  // Remove again - should still be first remaining occurrence
+  av_rm_T(array, p, NULL, &err);
+  assert(av_length(array) == 3);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_mixed_operations() {
+  TEST("test_mixed_operations");
+
+  T *array = av_empty_T();
+
+  T p10 = make_person(10);
+  T p20 = make_person(20);
+  T p30 = make_person(30);
+  T p40 = make_person(40);
+  T p99 = make_person(99);
+
+  av_push_T(&array, p10);
+  av_push_T(&array, p20);
+  av_push_T(&array, p30);
+  av_push_T(&array, p40);
+
+  assert(av_length(array) == 4);
+
+  // Remove middle value
+  av_rm_T(array, p30, NULL, &err);
+  assert(av_length(array) == 3);
+
+  // Insert new value
+  av_push_T(&array, p99);
+  assert(av_length(array) == 4);
+
+  // Remove first value
+  av_rmat_T(array, 0, &err);
+  assert(av_length(array) == 3);
+
+  // Remove last value
+  av_rmat_T(array, av_length(array) - 1, &err);
+  assert(av_length(array) == 2);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_empty_value_removal() {
+  TEST("test_empty_value_removal");
+
+  T *array = av_empty_T();
+  T zero = ARRAYVIEW_TYPEFAIL(T);
+
+  av_push_T(&array, zero);
+  av_push_T(&array, people[0]);
+  av_push_T(&array, people[1]);
+
+  assert(av_length(array) == 3);
+
+  // Remove a zero-initialized Person (valid value, not empty array)
+  av_rm_T(array, zero, NULL, &err);
+  assert(av_length(array) == 2);
+  assert(person_eq(array[0], people[0]));
+  assert(person_eq(array[1], people[1]));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_negative_value_removal() {
+  TEST("test_negative_value_removal");
+
+  T *array = av_empty_T();
+  T negative = make_person(-100);
+  T zero = make_person(0);
+  T positive = make_person(100);
+
+  av_push_T(&array, negative);
+  av_push_T(&array, zero);
+  av_push_T(&array, positive);
+
+  assert(av_length(array) == 3);
+
+  // Remove negative value
+  av_rm_T(array, negative, NULL, &err);
+  assert(av_length(array) == 2);
+  assert(person_eq(array[0], zero));
+  assert(person_eq(array[1], positive));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_large_number_of_items() {
+  TEST("test_large_number_of_items");
+
+  T *array = av_empty_T();
+
+  for (size_t i = 0; i < 1000; i++) {
+    av_push_T(&array, make_person((int)i));
+  }
+
+  assert(av_length(array) == 1000);
+
+  av_rm_T(array, make_person(500), NULL, &err);
+  assert(av_length(array) == 999);
+  assert(person_eq(array[500], make_person(501)));
+
+  assert(person_eq(av_rmat_T(array, 100, &err), make_person(100)));
+  assert(av_length(array) == 998);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_then_push_same() {
+  TEST("test_remove_then_push_same");
+
+  T *array = av_empty_T();
+  T p = make_person(5);
+
+  av_push_T(&array, p);
+  assert(av_length(array) == 1);
+
+  av_rm_T(array, p, NULL, &err);
+  assert(av_length(array) == 0);
+
+  // Insert same value again
+  av_push_T(&array, p);
+  assert(av_length(array) == 1);
+  assert(person_eq(array[0], p));
+
+  // Remove again - should be empty
+  av_rm_T(array, p, NULL, &err);
+  assert(av_length(array) == 0);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_print_empty_array() {
+  TEST("test_print_empty_array");
+
+  T *array = av_empty_T();
+
+#ifdef AL_TEST_LOG
+  printf("Empty array: ");
+  av_print_T(array, person_to_string);
+#endif
+  assert(av_length(array) == 0);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_print_single_element() {
+  TEST("test_print_single_element");
+
+  T *array = av_empty_T();
+  av_push_T(&array, make_person(42));
+
+#ifdef AL_TEST_LOG
+  printf("Single element array: ");
+  av_print_T(array, person_to_string);
+#endif
+
+  assert(av_length(array) == 1);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_all_functions_used() {
+  TEST("test_all_functions_used");
+
+  T *array = av_empty_T();
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
+
+  T *array2 = av_new_T(0);
+  assert(av_length(array2) == 0);
+  assert(av_capacity(array2) == ARRAYVIEW_INIT_CAPACITY);
+
+  T p99 = make_person(99);
+  av_push_T(&array, p99);
+  assert(av_length(array) == 1);
+  av_rm_T(array, p99, NULL, &err);
+  assert(av_length(array) == 0);
+
+  T p1 = make_person(1);
+  T p2 = make_person(2);
+  T p3 = make_person(3);
+  assert(av_push_T(&array, p1));
+  assert(av_push_T(&array, p2));
+  assert(av_push_T(&array, p3));
+  assert(av_length(array) == 3);
+  assert(person_eq(av_rmat_T(array, 1, &err), p2));
+  assert(av_length(array) == 2);
+
+  assert(av_free(array));
+  assert(av_free(array2));
+  PASS();
+}
+
+static void test_new_exceed_maximum_capacity() {
+  TEST("test_new_exceed_maximum_capacity");
+
+  T *array = av_new_T(avH_maxcap(T));
+  assert(array == NULL);
+
+  PASS();
+}
+
+static void test_create_large_number() {
+  TEST("test_create_large_number");
+
+  T *array = av_new_T(avH_maxcap(T) - 1);
+  assert(!array);
+  assert(!av_free(array));
+
+  PASS();
+}
+
+static void test_nullptr_guard() {
+  TEST("test_nullptr_guard");
+
+  assert(av_length(NULL) == ARRAYVIEW_SIZEFAIL);
+  assert(av_capacity(NULL) == ARRAYVIEW_SIZEFAIL);
+
+  PASS();
+}
+static void test_insert_start() {
+  TEST("test_insert_start");
+
+  T *array = av_empty_T();
+
+  T p100 = make_person(100);
+  T p200 = make_person(200);
+  T p300 = make_person(300);
+  T p400 = make_person(400);
+
+  assert(av_push_T(&array, p100));
+  assert(av_push_T(&array, p200));
+  assert(av_push_T(&array, p300));
+  assert(av_push_T(&array, p400));
+
+  assert(av_length(array) == 4);
+
+  assert(av_insert_T(&array, 0, make_person(1000)));
+  assert(av_length(array) == 5);
+  assert(person_eq(array[0], make_person(1000)));
+  assert(person_eq(array[1], p100));
+
+  assert(av_insert_T(&array, 0, make_person(2000)));
+  assert(av_length(array) == 6);
+  assert(person_eq(array[0], make_person(2000)));
+  assert(person_eq(array[1], make_person(1000)));
+  assert(person_eq(array[2], p100));
+
+  assert(av_insert_T(&array, 0, make_person(3000)));
+  assert(av_insert_T(&array, 0, make_person(4000)));
+  assert(av_insert_T(&array, 0, make_person(5000)));
+  assert(person_eq(array[0], make_person(5000)));
+  assert(person_eq(array[1], make_person(4000)));
+  assert(person_eq(array[2], make_person(3000)));
+  assert(av_length(array) == 9);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_insert_end() {
+  TEST("test_insert_end");
+
+  T *array = av_empty_T();
+
+  T p100 = make_person(100);
+  T p200 = make_person(200);
+  T p300 = make_person(300);
+  T p400 = make_person(400);
+
+  assert(av_push_T(&array, p100));
+  assert(av_push_T(&array, p200));
+  assert(av_push_T(&array, p300));
+  assert(av_push_T(&array, p400));
+
+  assert(av_length(array) == 4);
+
+  assert(av_insert_T(&array, av_length(array), make_person(1000)));
+  assert(av_length(array) == 5);
+  assert(person_eq(array[0], p100));
+  assert(person_eq(array[1], p200));
+  assert(person_eq(array[2], p300));
+  assert(person_eq(array[3], p400));
+  assert(person_eq(array[4], make_person(1000)));
+
+  assert(av_insert_T(&array, av_length(array), make_person(2000)));
+  assert(av_length(array) == 6);
+  assert(person_eq(array[4], make_person(1000)));
+  assert(person_eq(array[5], make_person(2000)));
+
+  assert(av_insert_T(&array, av_length(array), make_person(3000)));
+  assert(av_insert_T(&array, av_length(array), make_person(4000)));
+  assert(av_insert_T(&array, av_length(array), make_person(5000)));
+  assert(person_eq(array[6], make_person(3000)));
+  assert(person_eq(array[7], make_person(4000)));
+  assert(person_eq(array[8], make_person(5000)));
+  assert(av_length(array) == 9);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_insert_middle() {
+  TEST("test_insert_middle");
+
+  T *array = av_empty_T();
+
+  T p100 = make_person(100);
+  T p200 = make_person(200);
+  T p300 = make_person(300);
+  T p400 = make_person(400);
+
+  assert(av_push_T(&array, p100));
+  assert(av_push_T(&array, p200));
+  assert(av_push_T(&array, p300));
+  assert(av_push_T(&array, p400));
+
+  assert(av_length(array) == 4);
+
+  assert(av_insert_T(&array, 2, make_person(1000)));
+  assert(av_length(array) == 5);
+  assert(person_eq(array[0], p100));
+  assert(person_eq(array[1], p200));
+  assert(person_eq(array[2], make_person(1000)));
+  assert(person_eq(array[3], p300));
+  assert(person_eq(array[4], p400));
+
+  assert(av_insert_T(&array, 3, make_person(2000)));
+  assert(av_length(array) == 6);
+  assert(person_eq(array[0], p100));
+  assert(person_eq(array[1], p200));
+  assert(person_eq(array[2], make_person(1000)));
+  assert(person_eq(array[3], make_person(2000)));
+  assert(person_eq(array[4], p300));
+  assert(person_eq(array[5], p400));
+
+  assert(av_insert_T(&array, av_length(array), make_person(3000)));
+  assert(av_insert_T(&array, av_length(array), make_person(4000)));
+  assert(av_insert_T(&array, av_length(array), make_person(5000)));
+  assert(av_length(array) == 9);
+  assert(person_eq(array[6], make_person(3000)));
+  assert(person_eq(array[7], make_person(4000)));
+  assert(person_eq(array[8], make_person(5000)));
+
+  assert(av_insert_T(&array, 0, make_person(6000)));
+  assert(av_insert_T(&array, 1, make_person(7000)));
+  assert(av_length(array) == 11);
+  assert(person_eq(array[0], make_person(6000)));
+  assert(person_eq(array[1], make_person(7000)));
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_insert_fail() {
+  TEST("test_insert_fail");
+
+  T *array = av_empty_T();
+
+  T p100 = make_person(100);
+  T p200 = make_person(200);
+  T p300 = make_person(300);
+  T p400 = make_person(400);
+
+  assert(av_push_T(&array, p100));
+  assert(av_push_T(&array, p200));
+  assert(av_push_T(&array, p300));
+  assert(av_push_T(&array, p400));
+
+  assert(av_length(array) == 4);
+
+  assert(av_insert_T(&array, 999, make_person(0)) == ARRAYVIEW_FAIL);
+  assert(av_length(array) == 4);
+  assert(person_eq(array[0], p100));
+  assert(person_eq(array[1], p200));
+  assert(person_eq(array[2], p300));
+  assert(person_eq(array[3], p400));
+
+  assert(av_insert_T(NULL, 0, make_person(0)) == ARRAYVIEW_FAIL);
+  assert(av_length(array) == 4);
+
+  T *nullarray = NULL;
+  assert(av_insert_T(&nullarray, 0, make_person(0)) == ARRAYVIEW_FAIL);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_all() {
+  TEST("test_remove_all");
+
+  T *array = av_empty_T();
+
+  T marker = make_person(88888888);
+  T p100 = make_person(100);
+  T p200 = make_person(200);
+  T p300 = make_person(300);
+  T p400 = make_person(400);
+  T repeated = make_person(666666);
+
+  assert(av_push_T(&array, p100));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, p200));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, p300));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, p400));
+  assert(av_push_T(&array, marker));
+
+  assert(av_length(array) == 8);
+  assert(av_rmall_T(array, marker, NULL) == 4);
+  assert(av_length(array) == 4);
+
+  assert(av_rmall_T(array, p100, NULL) == 1);
+  assert(av_length(array) == 3);
+  assert(av_rmall_T(array, p200, NULL) == 1);
+  assert(av_length(array) == 2);
+  assert(av_rmall_T(array, p300, NULL) == 1);
+  assert(av_length(array) == 1);
+  assert(av_rmall_T(array, p400, NULL) == 1);
+  assert(av_length(array) == 0);
+
+  assert(av_push_T(&array, repeated));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, repeated));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, repeated));
+  assert(av_push_T(&array, marker));
+  assert(av_push_T(&array, repeated));
+  assert(av_push_T(&array, marker));
+  assert(av_length(array) == 8);
+
+  assert(av_rmall_T(array, make_person(0), NULL) == 0);
+  assert(av_length(array) == 8);
+
+  assert(av_rmall_T(array, repeated, NULL) == 4);
+  assert(av_length(array) == 4);
+  assert(av_rmall_T(array, marker, NULL) == 4);
+  assert(av_length(array) == 0);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_all_same() {
+  TEST("test_remove_all_same");
+
+  T *array = av_empty_T();
+  size_t orig_len = 14;
+  T p = make_person(8);
+
+  for (size_t i = 0; i < orig_len; i++) {
+    assert(av_push_T(&array, p));
+  }
+  assert(av_length(array) == orig_len);
+
+  av_rmall_T(array, p, NULL);
+  assert(av_length(array) == 0);
+
+  for (size_t i = 0; i < orig_len; i++) {
+    assert(person_is_zero(array[i]));
+  }
+
+#ifdef AL_TEST_LOG
+  puts("");
+  for (size_t i = av_length(array); i < av_capacity(array); i++) {
+    char buf[ARRAYVIEW_MAXBUF];
+    person_to_string(array[i], buf);
+    printf("array[%zu]: %s\n", i, buf);
+  }
+#endif
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_remove_all_alternating() {
+  TEST("test_remove_all_alternating");
+
+  // {8, 8, 1, 8, 8, 2, 8}
+  T *array = av_empty_T();
+  T p8 = make_person(8);
+  T p1 = make_person(1);
+  T p2 = make_person(2);
+
+  assert(av_push_T(&array, p8));
+  assert(av_push_T(&array, p8));
+  assert(av_push_T(&array, p1));
+  assert(av_push_T(&array, p8));
+  assert(av_push_T(&array, p8));
+  assert(av_push_T(&array, p2));
+  assert(av_push_T(&array, p8));
+  assert(av_length(array) == 7);
+
+  av_rmall_T(array, p8, NULL);
+  assert(av_length(array) == 2);
+  assert(person_eq(array[0], p1));
+  assert(person_eq(array[1], p2));
+
+#ifdef AL_TEST_LOG
+  puts("");
+  av_print_T(array, person_to_string);
+#endif
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_grow_basic() {
+  TEST("test_grow_generic");
+
+  T *array = av_empty_T();
+  T p90 = make_person(90);
+  T p91 = make_person(91);
+
+  for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY; i++) {
+    av_push_T(&array, p90);
+  }
+  assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY);
+  assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
+
+  av_push_T(&array, p91);
+  assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY + 1);
+  assert(av_capacity(array) == ARRAYVIEW_GROWTH_FACTOR * ARRAYVIEW_INIT_CAPACITY);
+
+  size_t j;
+  for (j = 0; j < ARRAYVIEW_INIT_CAPACITY; j++) {
+    assert(person_eq(array[j], p90));
+  }
+  assert(person_eq(array[j], p91));
+
+// #define AL_TEST_LOG()
+#ifdef AL_TEST_LOG
+  puts("");
+  for (size_t i = 0; i < av_length(array); i++) {
+    char buf[ARRAYVIEW_MAXBUF];
+    person_to_string(array[i], buf);
+    printf("array[%zu]: %s\n", i, buf);
+  }
+#endif
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_grow_manual() {
+  TEST("test_grow_manual");
+
+  T *array = av_empty_T();
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_grow_T(&array));
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == ARRAYVIEW_GROWTH_FACTOR * ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_grow_T(&array));
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == 2 * ARRAYVIEW_GROWTH_FACTOR * ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_grow_T(&array));
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == 4 * ARRAYVIEW_GROWTH_FACTOR * ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_grow_T(NULL) == ARRAYVIEW_FAIL);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_resize_basic() {
+  TEST("test_resize_basic");
+
+  T *array = av_empty_T();
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(&array, 10));
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == 10);
+
+  assert(av_resize_T(&array, 100));
+  assert(av_length(array) == 0);
+  assert(av_capacity(array) == 100);
+
+  for (size_t i = 0; i < 100; i++) {
+    assert(av_push_T(&array, make_person(7)));
+  }
+
+  assert(av_length(array) == 100);
+  assert(av_capacity(array) == 100);
+
+  assert(av_resize_T(&array, 50));
+  assert(av_length(array) == 50);
+  assert(av_capacity(array) == 50);
+
+  assert(av_resize_T(&array, 50));
+  assert(av_length(array) == 50);
+  assert(av_capacity(array) == 50);
+
+  assert(av_free(array));
+  PASS();
+}
+
+static void test_resize_edge_cases() {
+  TEST("test_resize_edge_cases");
+
+  T *arr = av_empty_T();
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(&arr, -1) == ARRAYVIEW_FAIL);
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(&arr, avH_maxcap(T)) == ARRAYVIEW_FAIL);
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(NULL, avH_maxcap(T)) == ARRAYVIEW_FAIL);
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T *nullarr = NULL;
+  assert(av_resize_T(&nullarr, avH_maxcap(T)) == ARRAYVIEW_FAIL);
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(&arr, 0));
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_resize_T(&arr, 1));
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == 1);
+
+  assert(av_push_T(&arr, make_person(100)));
+  assert(av_push_T(&arr, make_person(101)));
+  assert(av_push_T(&arr, make_person(102)));
+  assert(av_length(arr) == 3);
+
+  assert(av_capacity(arr) == 1 * 2 * 2);
+
+  assert(av_resize_T(&arr, 0));
+  assert(av_length(arr) == 3);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_push_T(&arr, make_person(100)));
+  assert(av_push_T(&arr, make_person(101)));
+  assert(av_push_T(&arr, make_person(102)));
+  assert(av_length(arr) == 6);
+
+  assert(av_free(arr));
+  PASS();
+}
+
+static void test_clear() {
+  TEST("test_clear");
+
+  T *arr = av_empty_T();
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T p = make_person(100);
+  for (size_t i = 0; i < 100; i++) {
+    assert(av_push_T(&arr, p));
+  }
+  assert(av_length(arr) == 100);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY * 2 * 2);
+
+  assert(av_clear_T(arr));
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY * 2 * 2);
+
+  for (size_t i = 0; i < av_capacity(arr); i++) {
+    assert(person_is_zero(arr[i]));
+  }
+
+  assert(av_free(arr));
+  PASS();
+}
+
+static int reverse_cmp(T a, T b) { return person_eq(a, b) ? 1 : 0; }
+
+static void test_contains() {
+  TEST("test_contains");
+
+  T *arr = av_empty_T();
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T p100 = make_person(100);
+  T p101 = make_person(101);
+  T p102 = make_person(102);
+  T p103 = make_person(103);
+
+  assert(av_push_T(&arr, p100));
+  assert(av_push_T(&arr, p101));
+  assert(av_push_T(&arr, p102));
+  assert(av_push_T(&arr, p103));
+
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_contains_T(arr, p100, NULL) == 0);
+  assert(av_contains_T(arr, p101, NULL) == 1);
+  assert(av_contains_T(arr, p102, NULL) == 2);
+  assert(av_contains_T(arr, p103, NULL) == 3);
+
+  assert(av_contains_T(arr, make_person(0), NULL) == ARRAYVIEW_SIZEFAIL);
+  assert(av_contains_T(arr, make_person(1), NULL) == ARRAYVIEW_SIZEFAIL);
+  assert(av_contains_T(arr, make_person(2), NULL) == ARRAYVIEW_SIZEFAIL);
+
+  assert(av_contains_T(arr, make_person(0), reverse_cmp) == 0);
+  assert(av_contains_T(arr, make_person(1), reverse_cmp) == 0);
+  assert(av_contains_T(arr, make_person(2), reverse_cmp) == 0);
+
+  // skips `p100` and returns on the first different item
+  assert(av_contains_T(arr, p100, reverse_cmp) == 1);
+
+  assert(av_free(arr));
+  PASS();
+}
+
+static void test_copy() {
+  TEST("test_copy");
+
+  T *arr = av_empty_T();
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T p100 = make_person(100);
+  T p101 = make_person(101);
+  T p102 = make_person(102);
+  T p103 = make_person(103);
+
+  assert(av_push_T(&arr, p100));
+  assert(av_push_T(&arr, p101));
+  assert(av_push_T(&arr, p102));
+  assert(av_push_T(&arr, p103));
+
+  assert(person_eq(arr[0], p100));
+  assert(person_eq(arr[1], p101));
+  assert(person_eq(arr[2], p102));
+  assert(person_eq(arr[3], p103));
+
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T *arr1 = av_copy_T(arr);
+
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T *empty = av_empty_T(), *emptycopy = av_copy_T(empty);
+  assert(av_length(emptycopy) == 0);
+  assert(av_capacity(emptycopy) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(person_eq(arr1[0], p100));
+  assert(person_eq(arr1[1], p101));
+  assert(person_eq(arr1[2], p102));
+  assert(person_eq(arr1[3], p103));
+
+  assert(av_free(arr));
+  assert(av_free(arr1));
+  assert(av_free(empty));
+  assert(av_free(emptycopy));
+  PASS();
+}
+
+static void test_swap() {
+  TEST("test_swap");
+
+  T *arr = av_empty_T();
+  assert(av_length(arr) == 0);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  T p100 = make_person(100);
+  T p101 = make_person(101);
+  T p102 = make_person(102);
+  T p103 = make_person(103);
+
+  assert(av_push_T(&arr, p100));
+  assert(av_push_T(&arr, p101));
+  assert(av_push_T(&arr, p102));
+  assert(av_push_T(&arr, p103));
+
+  assert(person_eq(arr[0], p100));
+  assert(person_eq(arr[1], p101));
+  assert(person_eq(arr[2], p102));
+  assert(person_eq(arr[3], p103));
+
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_swap_T(arr, 3, 0));
+
+  assert(person_eq(arr[0], p103));
+  assert(person_eq(arr[1], p101));
+  assert(person_eq(arr[2], p102));
+  assert(person_eq(arr[3], p100));
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_swap_T(arr, 0, 3));
+  assert(person_eq(arr[0], p100));
+  assert(person_eq(arr[1], p101));
+  assert(person_eq(arr[2], p102));
+  assert(person_eq(arr[3], p103));
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_swap_T(arr, 1, 2));
+  assert(person_eq(arr[0], p100));
+  assert(person_eq(arr[1], p102));
+  assert(person_eq(arr[2], p101));
+  assert(person_eq(arr[3], p103));
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_swap_T(arr, 2, 0));
+  assert(person_eq(arr[0], p101));
+  assert(person_eq(arr[1], p102));
+  assert(person_eq(arr[2], p100));
+  assert(person_eq(arr[3], p103));
+  assert(av_length(arr) == 4);
+  assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
+
+  assert(av_swap_T(arr, av_length(arr), 103) == ARRAYVIEW_FAIL);
+  assert(av_swap_T(arr, 0, av_length(arr)) == ARRAYVIEW_FAIL);
+
+  assert(av_free(arr));
+  PASS();
+}
+
+int main() {
+  puts("=== Running ArrayList Tests for Person type ===\n");
+
+  test_empty_array();
+  test_new_array();
+  test_push_basic();
+  test_push_capacity_growth();
+  test_remove_by_value_first_occurrence();
+  test_remove_nonexistent_value();
+  test_remove_more_occurrences();
+  test_iremove_basic();
+  test_iremove_first_and_last();
+  test_iremove_empty_array();
+  test_iremove_middle_element();
+  test_push_remove_same_value();
+  test_push_remove_T();
+  test_capacity_boundary();
+  test_remove_at_boundary();
+  test_iremove_out_of_bounds();
+  test_remove_first_occurrence_edge_case();
+  test_mixed_operations();
+  test_empty_value_removal();
+  test_negative_value_removal();
+  test_large_number_of_items();
+  test_remove_then_push_same();
+  test_print_empty_array();
+  test_print_single_element();
+  test_all_functions_used();
+  test_new_exceed_maximum_capacity();
+  test_create_large_number();
+  test_nullptr_guard();
+  test_insert_start();
+  test_insert_end();
+  test_insert_fail();
+  test_insert_middle();
+  test_remove_all();
+  test_remove_all_same();
+  test_remove_all_alternating();
+  test_grow_basic();
+  test_grow_manual();
+  test_resize_basic();
+  test_resize_edge_cases();
+  test_clear();
+  test_contains();
+  test_copy();
+  test_swap();
+
+  puts("\n=== All Tests Completed for Person type ===");
+
+  return 0;
+}

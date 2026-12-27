@@ -17,13 +17,13 @@ LOGFILE := $(LOGDIR)/debug.log
 
 # --- Targets ---
 
-APP_TARGETS  := $(addprefix $(BINDIR)/,arraylist arena optional linkedlist)
-TEST_TARGETS := $(addprefix $(BINDIR)/,al_test_int al_test_person ar_test ar_test_edge linkedlist)
+APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional linkedlist)
+TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge linkedlist)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test al-test ar-test arraylist arena optional
+.PHONY: all clean test al-test ar-test arrayview arena optional
 
 all: $(APP_TARGETS) $(TEST_TARGETS)
 
@@ -34,7 +34,7 @@ $(BINDIR) $(LOGDIR):
 
 # --- Showcase programs (showcase/<name>.c) ---
 
-$(BINDIR)/arraylist: $(SHOWDIR)/arraylist.c $(SRCDIR)/arraylist.h | $(BINDIR)
+$(BINDIR)/arrayview: $(SHOWDIR)/arrayview.c $(SRCDIR)/arrayview.h | $(BINDIR)
 	$(COMPILE)
 
 $(BINDIR)/arena: $(SHOWDIR)/arena.c $(SRCDIR)/arena.h | $(BINDIR)
@@ -48,10 +48,10 @@ $(BINDIR)/linkedlist: $(SHOWDIR)/linkedlist.c $(SRCDIR)/arena.h | $(BINDIR)
 
 # --- Test binaries ---
 
-$(BINDIR)/al_test_int: $(TESTDIR)/arraylist/test_int.c $(SRCDIR)/arraylist.h | $(BINDIR)
+$(BINDIR)/av_test_int: $(TESTDIR)/arrayview/test_int.c $(SRCDIR)/arrayview.h | $(BINDIR)
 	$(COMPILE)
 
-$(BINDIR)/al_test_person: $(TESTDIR)/arraylist/test_person.c $(SRCDIR)/arraylist.h | $(BINDIR)
+$(BINDIR)/av_test_person: $(TESTDIR)/arrayview/test_person.c $(SRCDIR)/arrayview.h | $(BINDIR)
 	$(COMPILE)
 
 $(BINDIR)/ar_test: $(TESTDIR)/arena/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
@@ -73,7 +73,7 @@ define run_valgrind
 	done
 endef
 
-al-test: $(BINDIR)/al_test_int $(BINDIR)/al_test_person | $(LOGDIR)
+av-test: $(BINDIR)/av_test_int $(BINDIR)/av_test_person | $(LOGDIR)
 	$(call run_valgrind,$^)
 
 ar-test: $(BINDIR)/ar_test $(BINDIR)/ar_test_edge | $(LOGDIR)
@@ -84,7 +84,7 @@ ll-test: $(BINDIR)/ll_test | $(LOGDIR)
 
 # --- Run showcase programs ---
 
-arraylist: $(BINDIR)/arraylist
+arrayview: $(BINDIR)/arrayview
 	./$<
 
 arena: $(BINDIR)/arena
