@@ -11,6 +11,9 @@
  * Almost every function from this library requires passing in that first node
  * as argument.
  *
+ * `linkedlist`s are *non-owning*, it is responsability of the
+ * caller to free eventual allocated items.
+ *
  * NOTE: not yet implemented
  * The API Achieves generics like behaviour through the use of token pasting by
  * macros, it exchanges code length for simplicity and compile time type
@@ -336,6 +339,9 @@ static inline T ll_rm(Node* head, size_t index) {
 
 /*
  * Free memory occupied by a linked list.
+ *
+ * NOTE: `linkedlist`s are *non-owning*, it is responsability of the
+ * caller to free eventual allocated items.
  */
 static int ll_free(Allocator* alctr, Node* head) {
   fcl_nullguard(head, "NULL pointer", LL_FAIL);

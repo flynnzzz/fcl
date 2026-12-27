@@ -12,6 +12,9 @@
  * macros, it exchanges code length for simplicity and compile time type
  * checking.
  *
+ * "arraylists" are *non owning*, it is responsability of the
+ * caller to free eventual allocated items.
+ *
  * **On error codes**:
  *
  * In functions which do not have a useful return value, a generic error
@@ -109,9 +112,8 @@ static inline size_t al_capacity(const void *array) {
 /*
  * Free an arraylist allocated with either `al_new()` or `al_empty()`.
  *
- * It is strongly discouraged to use this function for anything but
- * "arraylists", as doing so will cause undefined behaviour.
- *
+ * NOTE: "arraylists" are *non owning*, it is responsability of the
+ * caller to free eventual allocated items.
  * Returns generic error codes `ARRAYLIST_OK` / `ARRAYLIST_FAIL`.
  */
 static inline int al_free(void *array) {
