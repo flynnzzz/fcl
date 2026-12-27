@@ -30,7 +30,6 @@
  *
  * `size_t` failure indicator:
  * - ARRAYLIST_SIZEFAIL
- *
  */
 
 #ifndef FCL_ARRAYLIST_H

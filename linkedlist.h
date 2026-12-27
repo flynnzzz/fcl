@@ -1,3 +1,42 @@
+/*
+ * linkedlist.h
+ *
+ * Doubly linked, circular linked list interface.
+ *
+ * This implementation makes use of the `hidden header` method by
+ * storing metadata in a memory block right before the the first node.
+ *
+ * The first node (otherwise referred to as the `head`) acts as a sentinel 
+ * node to signal the start (or end) of the list.
+ * Almost every function from this library requires passing in that first node
+ * as argument.
+ *
+ * NOTE: not yet implemented
+ * The API Achieves generics like behaviour through the use of token pasting by
+ * macros, it exchanges code length for simplicity and compile time type
+ * checking.
+ *
+ * **On error codes**:
+ *
+ * In functions which do not have a useful return value, a generic error
+ * code of integer type will be returned instead.
+ * On the other hand, if they do have a return value, and it is of generic `T`
+ * type, a zero-initiated value of that type is returned.
+ * TODO: implement
+ * In such cases, an out parameter signaling error status is required.
+ *
+ * Generic failure indicators:
+ * - LL_FAIL (0)
+ * - LL_OK (1)
+ *
+ * If a function is instead expected to return a `size_t` type, a
+ * failure can be identified by comparing the return value with the largest
+ * possible representable number by that type:
+ *
+ * `size_t` failure indicator:
+ * - LL_SIZEFAIL
+ */
+
 #ifndef FCL_LINKED_LIST_H
 #define FCL_LINKED_LIST_H
 #include <stdlib.h>
@@ -7,6 +46,7 @@
 #define LL_FAIL 0
 #define LL_DEFAULT_CONTENT ((T){0})
 #define LL_PRINTBUF 256
+#define LL_SIZEFAIL SIZE_MAX
 
 typedef int T;
 
@@ -139,6 +179,7 @@ static Node* ll_append(Allocator* alctr, Node* head, const T contents) {
 }
 
 static inline size_t ll_length(const Node* head) {
+  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
   return *__llI_size_ptr(head);
 }
 
