@@ -24,38 +24,47 @@
  * In functions which do not have a useful return value, a generic error
  * code of integer type will be returned instead.
  * On the other hand, if they do have a return value, and it is of generic `T`
- * type, a zero-initiDoublyated value of that type is returned.
+ * type, a zero-initiated value of that type is returned.
  * TODO: implement
  * In such cases, an out parameter signaling error status is required.
  *
  * Generic failure indicators:
- * - LL_FAIL (0)
- * - LL_OK (1)
+ * - LV_FAIL (0)
+ * - LV_OK (1)
  *
  * If a function is instead expected to return a `size_t` type, a
  * failure can be identified by comparing the return value with the largest
  * possible representable number by that type:
  *
  * `size_t` failure indicator:
- * - LL_SIZEFAIL
+ * - LV_SIZEFAIL
  */
 
 #ifndef FCL_LINKED_LIST_H
 #define FCL_LINKED_LIST_H
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 
-#define LL_OK 1
-#define LL_FAIL 0
-#define LL_DEFAULT_CONTENT ((T){0})
-#define LL_PRINTBUF 256
-#define LL_SIZEFAIL SIZE_MAX
+#define LV_OK 1
+#define LV_FAIL 0
+#define LV_DEFAULT_CONTENT ((T){0})
+#define LV_PRINTBUF 256
+#define LV_SIZEFAIL SIZE_MAX
 
 typedef int T;
 
+/*
+ * Print `message` to `stderr`, prefixed with the line number and
+ * name of the enclosing function.
+ */
 #define fcl_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
+/*
+ * Return `errcode` after logging `message` if `pointer` is `NULL`.
+ */
 #define fcl_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
@@ -64,14 +73,29 @@ typedef int T;
     }                                                                          \
   } while (0)
 
+/*
+ * Resolve the allocator to use: falls back to the default `malloc` based
+ * allocator when `alctr` is `NULL`.
+ */
 #define __alctr_or_default(alctr) ((alctr == NULL) ? &lvH_default_allocator : alctr)
 
+/*
+ * Iterate `node` forward through every item in the list, starting
+ * from the first item and stopping at the `head` sentinel.
+ */
 #define lv_foreach(node, head)                                                 \
   for ((node) = (head)->next; (node) != (head); (node) = (node)->next)
 
+/*
+ * Iterate `node` backwards through every item in the list, starting
+ * from the last item and stopping at the `head` sentinel.
+ */
 #define lv_foreach_reverse(node, head)                                         \
   for ((node) = (head)->prev; (node) != (head); (node) = (node)->prev)
 
+/*
+ * Iterate `i` from `0` to one before the length of the list.
+ */
 #define lv_iforeach(i, head)                                                   \
   for ((i) = 0; (i) < lv_length(head); (i)++)
 
@@ -114,6 +138,12 @@ typedef struct fcl_alctr {
 
 #endif
 
+/*
+ * Default `alloc` implementation backed by `malloc`.
+ *
+ * `self` is ignored, `size` bytes are requested from the heap.
+ * Returns the allocated block or `NULL` on failure.
+ */
 static inline void* lvH_default_alloc(
     const Allocator* self,
     size_t size) {
@@ -122,23 +152,39 @@ static inline void* lvH_default_alloc(
   return malloc(size);
 }
 
+/*
+ * Default `free` implementation backed by `free`.
+ *
+ * `self` is ignored.
+ * Returns generic error codes `LV_OK` / `LV_FAIL`.
+ */
 static inline int lvH_default_free(
     const Allocator* self,
     void* ptr) {
   /* [[ unused ]] */
   (void)self;
-  fcl_nullguard(ptr, "NULL pointer", LL_FAIL);
+  fcl_nullguard(ptr, "NULL pointer", LV_FAIL);
   free(ptr);
-  return LL_OK;
+  return LV_OK;
 }
 
+/*
+ * Default `clear` implementation, a no-op.
+ *
+ * `self` is ignored.
+ * Returns `LV_FAIL` since there is no context to clear.
+ */
 static inline int lvH_default_clear(const Allocator* self) {
   /* [[ unused ]] */
   (void)self;
   fcl_log("No-op");
-  return LL_FAIL;
+  return LV_FAIL;
 }
 
+/*
+ * The default `Allocator` instance, backed by `malloc` / `free`.
+ * Used whenever a `NULL` allocator is passed in.
+ */
 static Allocator lvH_default_allocator = {
   .contex = NULL,
   .alloc = lvH_default_alloc,
@@ -146,11 +192,27 @@ static Allocator lvH_default_allocator = {
   .clear = lvH_default_clear,
 };
 
+/*
+ * Single list item.
+ *
+ * Fields:
+ *
+ * - `contents`: 
+ *    The generic item of type `T` stored in the node.
+ *
+ * - `next`, `prev`: 
+ *    Pointers to the neighbouring nodes, forming the circular
+ *    doubly linked chain.
+ */
 typedef struct fcl_node {
   T contents;
   struct fcl_node* next, * prev;
 } Node;
 
+/*
+ * Pointer to the hidden header holding the list length, stored
+ * immediately before the `head` node in memory.
+ */
 static inline size_t*
 __lvI_size_ptr(const Node* head) { return (size_t *)head - 1; }
 
@@ -160,6 +222,8 @@ __lvI_size_ptr(const Node* head) { return (size_t *)head - 1; }
  *
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
+ *
+ * Returns `NULL` on failure.
  */
 static Node* lv_empty(const Allocator* alctr) {
   const Allocator* a = __alctr_or_default(alctr);
@@ -169,7 +233,7 @@ static Node* lv_empty(const Allocator* alctr) {
   *size = 0;
 
   Node* self = (Node *)(size + 1);
-  self->contents = LL_DEFAULT_CONTENT;
+  self->contents = LV_DEFAULT_CONTENT;
   self->next = self;
   self->prev = self;
 
@@ -177,10 +241,15 @@ static Node* lv_empty(const Allocator* alctr) {
 }
 
 /*
- * Append a new node to the back of the list.
+ * Append a new node holding `contents` to the back of the list.
+ *
+ * The new node is linked between the previous last node and the
+ * `head` sentinel, preserving the circular structure.
  *
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
+ *
+ * Returns a pointer to the newly appended node or `NULL` on failure.
  */
 static Node* lv_append(
     const Allocator* alctr,
@@ -209,30 +278,41 @@ static Node* lv_append(
 
 /*
  * Returns the length of a linked list.
+ *
+ * Returns `LV_SIZEFAIL` in case of failure.
  */
 static inline size_t lv_length(const Node* head) {
-  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  fcl_nullguard(head, "NULL pointer", LV_SIZEFAIL);
   return *__lvI_size_ptr(head);
 }
 
 /*
  * Returns the last item of a linked list.
+ *
+ * Returns `LV_DEFAULT_CONTENT` in case of failure.
  */
 static inline T lv_getl(const Node* head) {
-  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  fcl_nullguard(head, "NULL pointer", LV_DEFAULT_CONTENT);
   return head->prev->contents;
 }
 
 /*
  * Returns the first item of a linked list.
+ *
+ * Returns `LV_DEFAULT_CONTENT` in case of failure.
  */
 static inline T lv_getf(const Node* head) {
-  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  fcl_nullguard(head, "NULL pointer", LV_DEFAULT_CONTENT);
   return head->next->contents;
 }
 
 /*
- * Returns the node at `index`.
+ * Returns the node at `index`, counting from the first item.
+ *
+ * Walks from the nearer end of the circular chain (`next` for indices
+ * in the first half, `prev` for the rest) to minimize traversal steps.
+ *
+ * Returns `NULL` in case of failure.
  */
 static Node* lvH_step_to(const Node* head, size_t index) {
   fcl_nullguard(head, "NULL pointer", NULL);
@@ -254,57 +334,66 @@ static Node* lvH_step_to(const Node* head, size_t index) {
 }
 
 /*
- * Returns the item at `index`.
+ * Returns the item at `index`, counting from the first item.
+ *
+ * Returns `LV_DEFAULT_CONTENT` if `index` is out of bounds, no node
+ * was found at that index, or any other error was encountered.
  */
 static inline T lv_get(const Node* head, size_t index) {
-  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  fcl_nullguard(head, "NULL pointer", LV_DEFAULT_CONTENT);
   size_t len = lv_length(head);
   if (index >= len) {
     fcl_log("index exceeds list length");
-    return LL_DEFAULT_CONTENT;
+    return LV_DEFAULT_CONTENT;
   }
   Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
-      LL_DEFAULT_CONTENT
+      LV_DEFAULT_CONTENT
   );
 
   return found->contents;
 }
 
 /*
- * Insert a new node at position `index`.
+ * Insert a new node holding `contents` at position `index`,
+ * automatically linking it between the existing neighbouring nodes.
+ *
+ * `index == len` appends to the back of the list, `index > len` is
+ * rejected as out of bounds.
  *
  * Heap allocation with `malloc` is the default choice if
  * `alctr` is `NULL`.
+ *
+ * Returns generic error codes `LV_OK` / `LV_FAIL`.
  */
 static int lv_insert(
     const Allocator* alctr,
     Node* head,
     size_t index,
     const T contents) {
-  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+  fcl_nullguard(head, "NULL pointer", LV_FAIL);
   const Allocator* a = __alctr_or_default(alctr);
   size_t len = lv_length(head);
   if (index > len) {
     fcl_log("index exceeds list length");
-    return LL_FAIL;
+    return LV_FAIL;
   }
   if (index == len) {
     lv_append(alctr, head, contents);
-    return LL_OK;
+    return LV_OK;
   }
 
   Node* to_insert = (Node *)a->alloc(a, sizeof(Node));
-  fcl_nullguard(to_insert, "allocation failed", LL_FAIL);
+  fcl_nullguard(to_insert, "allocation failed", LV_FAIL);
   to_insert->contents = contents;
 
   Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
-      LL_FAIL
+      LV_FAIL
   );
 
   to_insert->next = found;
@@ -315,24 +404,31 @@ static int lv_insert(
   size_t* size = __lvI_size_ptr(head);
   (*size)++;
 
-  return LL_OK;
+  return LV_OK;
 }
 
 /*
- * Remove an item at `index`.
+ * Remove the node at `index` and returns its contents.
+ *
+ * The removed node is unlinked from the circular chain, but its
+ * memory is *not* freed, freeing is left to the caller since
+ * `listview`s are *non-owning*.
+ *
+ * Returns `LV_DEFAULT_CONTENT` if `index` is out of bounds, no node
+ * was found at that index, or any other error was encountered.
  */
 static inline T lv_rm(Node* head, size_t index) {
-  fcl_nullguard(head, "NULL pointer", LL_DEFAULT_CONTENT);
+  fcl_nullguard(head, "NULL pointer", LV_DEFAULT_CONTENT);
   if (index >= lv_length(head)) {
     fcl_log("index exceeds list length");
-    return LL_DEFAULT_CONTENT;
+    return LV_DEFAULT_CONTENT;
   }
 
   Node* found = lvH_step_to(head, index);
   fcl_nullguard(
       found,
       "node could not be found at specified index",
-      LL_DEFAULT_CONTENT
+      LV_DEFAULT_CONTENT
   );
 
   found->prev->next = found->next;
@@ -347,11 +443,16 @@ static inline T lv_rm(Node* head, size_t index) {
 /*
  * Free memory occupied by a linked list.
  *
+ * Frees every item node as well as the hidden header block holding
+ * the `head` sentinel.
+ *
  * NOTE: `listview`s are *non-owning*, it is responsability of the
  * caller to free eventual allocated items.
+ *
+ * Returns generic error codes `LV_OK` / `LV_FAIL`.
  */
 static int lv_free(const Allocator* alctr, Node* head) {
-  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+  fcl_nullguard(head, "NULL pointer", LV_FAIL);
   const Allocator* a = __alctr_or_default(alctr);
   size_t len = lv_length(head);
 
@@ -363,11 +464,17 @@ static int lv_free(const Allocator* alctr, Node* head) {
   }
 
   a->free(a, __lvI_size_ptr(head));
-  return LL_OK;
+  return LV_OK;
 }
 
 /*
- * Create a linked list from an array.
+ * Create a linked list from an array of `len` items.
+ *
+ * Items are appended in order, so the resulting first item matches
+ * `array[0]` and the last matches `array[len - 1]`.
+ *
+ * Heap allocation with `malloc` is the default choice if
+ * `alctr` is `NULL`.
  *
  * Returns `NULL` on failure.
  */
@@ -390,7 +497,11 @@ static Node* lv_from_array(
 }
 
 /*
- * Create an array list from a linked list.
+ * Create an array from a linked list, copying every item in
+ * forward order.
+ *
+ * Heap allocation with `malloc` is the default choice if
+ * `alctr` is `NULL`.
  *
  * Returns `NULL` on failure.
  */
@@ -417,34 +528,38 @@ static T* lv_to_array(
 /*                                                                           
  * Print the contents of a linked list, followed by a newline separator.      
  *                                                                           
+ * Items are printed in forward order, wrapped in curly braces and separated 
+ * by commas.                                                                 
+ *                                                                           
  * Callback `int to_string(char* buf, size_t size, const T item)` should     
  * write the string representation of a single item (max size                
- * `LL_PRINTBUF`) to the buffer `buf`.                                
+ * `LV_PRINTBUF`) to the buffer `buf`.                                       
+ * Passing `NULL` instead prints each node's address via `%p`.              
  *                                                                           
- * Returns generic error codes `LL_OK` / `LL_FAIL`.            
+ * Returns generic error codes `LV_OK` / `LV_FAIL`.            
  */                                                                          
 static int lv_print(
     const Node* head,
     int (*to_str)(char* buf, size_t size, const T item)) {
-  fcl_nullguard(head, "NULL pointer", LL_FAIL);
+  fcl_nullguard(head, "NULL pointer", LV_FAIL);
 
-  char buffer[LL_PRINTBUF] = "\0";
+  char buffer[LV_PRINTBUF] = "\0";
   printf("{ ");
 
   Node* node, *last = head->prev;
   lv_foreach(node, head) {
 
     int printed = (to_str == NULL) ?
-      snprintf(buffer, LL_PRINTBUF, "%p", node) :
-      to_str(buffer, LL_PRINTBUF, node->contents);
+      snprintf(buffer, LV_PRINTBUF, "%p", node) :
+      to_str(buffer, LV_PRINTBUF, node->contents);
 
       if (printed < 0) {
         fcl_log("string conversion failed");
-        return LL_FAIL;
+        return LV_FAIL;
       }
-      if (printed >= LL_PRINTBUF) {
-        fcl_log("output truncated, maximum size allowed `LL_PRINTBUF`");
-        return LL_FAIL;
+      if (printed >= LV_PRINTBUF) {
+        fcl_log("output truncated, maximum size allowed `LV_PRINTBUF`");
+        return LV_FAIL;
       }
 
     if (node == last) {
@@ -454,7 +569,7 @@ static int lv_print(
     }
   }
 
-  return LL_OK;
+  return LV_OK;
 }
 
 #endif
