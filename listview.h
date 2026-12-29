@@ -102,18 +102,24 @@
  *
  * Fields:
  *
- * - `contex`: 
- *    Could be a block of memory or a struct pointer, 
- *    how it's utilized is completely up to the user.
+ * - `context`: 
+ *    Context for allocator operations. Could be a block of memory,
+ *    a pool allocator pointer, or any custom struct. How it's used
+ *    is up to the user.
  *
  * - `alloc`: 
- *    Allocator function.
+ *    Pointer to an allocation function that takes this Allocator
+ *    instance and a size, returning a pointer to allocated memory
+ *    on success or NULL on failure. 
  *
  * - `free`: 
- *    Freeing function.
+ *    Optional freeing function. Some allocators such as arena allocators do not support
+ *    per-allocation deallocation since they use bump allocation.
+ *    The pointer may be a no-op implementation that returns failure.
  *
  * - `clear`: 
- *    Function that clears `contex`.
+ *    Function to reset the allocator context to its initial state.
+ *    Should restore all internal state and clear any allocated memory.
  */
 typedef struct fcl_alctr {
   void* contex;

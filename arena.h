@@ -303,21 +303,27 @@ static void ar_print(const Arena arena) {
  *
  * Fields:
  *
- * - `contex`: 
- *    Could be a block of memory or a struct pointer, 
- *    how it's utilized is completely up to the user.
+ * - `context`: 
+ *    Context for allocator operations. Could be a block of memory,
+ *    a pool allocator pointer, or any custom struct. How it's used
+ *    is up to the user.
  *
  * - `alloc`: 
- *    Allocator function.
+ *    Pointer to an allocation function that takes this Allocator
+ *    instance and a size, returning a pointer to allocated memory
+ *    on success or NULL on failure. 
  *
  * - `free`: 
- *    Freeing function.
+ *    Optional freeing function. Some allocators such as arena allocators do not support
+ *    per-allocation deallocation since they use bump allocation.
+ *    The pointer may be a no-op implementation that returns failure.
  *
  * - `clear`: 
- *    Function that clears `contex`.
+ *    Function to reset the allocator context to its initial state.
+ *    Should restore all internal state and clear any allocated memory.
  */
 typedef struct fcl_alctr {
-  void* contex;
+  void* context;
 /*
  * Allocator function.
  */
@@ -327,7 +333,7 @@ typedef struct fcl_alctr {
  */
   int (*free)(const struct fcl_alctr* self, void *ptr);
 /*
- * Contex clearing function.
+ * Clearing function.
  */
   int (*clear)(const struct fcl_alctr* self);
 } Allocator;
@@ -336,12 +342,14 @@ typedef struct fcl_alctr {
 
 static inline void* arH_allocator_alloc(const Allocator* self, size_t size) {
   fcl_nullguard(self, "NULL pointer", NULL);
-  return ar_malloc((Arena*)self->contex, size);
+  return ar_malloc((Arena*)self->context, size);
 }
 
 static int arH_allocator_free(const Allocator* self, void* ptr) {
-  fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
-  fcl_nullguard(ptr, "NULL pointer", ARENA_FAIL);
+  
+  /* Arena allocators do not support per-allocation deallocation. 
+   * This is a no-op implementation returning failure to indicate
+   * that freeing individual allocations is not supported. */
 
   /* [[ unused ]] */
   (void)self;
@@ -353,16 +361,15 @@ static int arH_allocator_free(const Allocator* self, void* ptr) {
 
 static inline int arH_allocator_clear(const Allocator* self) {
   fcl_nullguard(self, "NULL pointer", ARENA_FAIL);
-  return ar_clear((Arena*)self->contex);
+  return ar_clear((Arena*)self->context);
 }
 
 /*
- * Returns an arena `Allocator` with the provided
- * `Arena` as context.
+ * Returns an arena Allocator with the provided Arena as context.
  */
 static inline Allocator ar_allocator(Arena* arena) {
   return (Allocator){
-    .contex = arena,
+    .context = arena,
     .alloc = arH_allocator_alloc,
     .free = arH_allocator_free,
     .clear = arH_allocator_clear
