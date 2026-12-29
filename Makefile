@@ -18,7 +18,7 @@ LOGFILE := $(LOGDIR)/debug.log
 # --- Targets ---
 
 APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview)
-TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge listview)
+TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge lv_test)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
