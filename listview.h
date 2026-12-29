@@ -122,7 +122,7 @@
  *    Should restore all internal state and clear any allocated memory.
  */
 typedef struct fcl_alctr {
-  void* contex;
+  void* context;
 /*
  * Allocator function.
  */
@@ -187,7 +187,7 @@ static inline int lvH_default_clear(const Allocator* self) {
  * Used whenever a `NULL` allocator is passed in.
  */
 static Allocator lvH_default_allocator = {
-  .contex = NULL,
+  .context = NULL,
   .alloc = lvH_default_alloc,
   .free = lvH_default_free,
   .clear = lvH_default_clear,
