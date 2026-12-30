@@ -1,9 +1,23 @@
 /*
  * arena.h
  *
- * Arena allocator interface.
+ * Bump allocator with static and dynamic pools, supporting custom allocation.
  *
+ * This implementation uses a single contiguous memory block for allocations,
+ * growing dynamically when needed if the arena is marked as `dynamic = true`.
+ * Allocations are always bump-style without per-allocation deallocation.
+ *
+ * Ownership: The Arena struct owns its `_pool` buffer (either static or heap-allocated).
+ * Users should call `ar_destroy()` for dynamic arenas to free memory; static arenas
+ * use global/static memory that persists for the program's lifetime.
+ *
+ * **On error codes**:
+ *
+ * - Integer-returning functions: Return `ARENA_FAIL (0)` on error, `ARENA_OK (1)` on success.
+ * - Functions returning pointers: Return `NULL` on allocation failure or invalid state.
+ * - Functions returning `size_t`: Return `SIZE_MAX` (`ARENA_MAXSIZE`) to indicate failure.
  */
+
 
 #ifndef FCL_ARENA_H
 #define FCL_ARENA_H
@@ -53,7 +67,7 @@ typedef struct fcl_arena {
 /*
  * Align `current` up to a power of two defined by `alignment`.
  *
- * Returns `NULL` on failure.
+ * Returns `NULL` on invalid alignment or failure.
  */
 static inline uptr arH_align_up(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
@@ -132,7 +146,7 @@ static Arena *ar_new(size_t capacity) {
 /*
  * `Arena` instance deconstructor.
  *
- * Returns `ARENA_FAIL` on failure.
+ * Returns `ARENA_OK (1)` on success, `ARENA_FAIL (0)` if arena is static or invalid.
  */
 static inline int ar_destroy(Arena *arena) {
   fcl_nullguard(arena, "NULL pointer", ARENA_FAIL);
@@ -151,7 +165,8 @@ static inline int ar_destroy(Arena *arena) {
 /*
  * Allocate `n` bytes from `arena` with the provided `alignment`.
  *
- * Returns `NULL` on failure.
+ * Returns `NULL` on alignment error, invalid input, or if no space available
+ * and arena is static. Dynamic arenas will grow when needed.
  */
 static void *ar_aligned_alloc(Arena *arena, size_t n, size_t alignment) {
   fcl_nullguard(arena, "NULL pointer", NULL);
@@ -234,7 +249,7 @@ static inline void *ar_malloc(Arena* arena, size_t n) {
 /*
  * Allocate array of length `n` for the specified type.
  *
- * Returns `NULL` on failure.
+ * Returns `NULL` if requested size is too large or on allocation failure.
  */
 #define ar_ntalloc(arena, n, T) \
   (((n) >= ARENA_MAXSIZE / sizeof(T)) ? NULL : ar_aligned_alloc(arena, (n) * sizeof(T), alignof(T)))

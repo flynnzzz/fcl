@@ -16,7 +16,7 @@
  * checking. A `LISTVIEW_DEFINE(name, T)` block generates the `Node_##name`
  * type along with typed versions of every function in the module.
  *
- * `listview`s are *non-owning*, it is responsability of the
+ * `listview`s are *non-owning*, it is responsibility of the
  * caller to free eventual allocated items.
  *
  * **On error codes**:
@@ -466,7 +466,7 @@ static inline size_t lv_length(const void* head) {
    * the `head` sentinel. Memory is released with the allocator stored in      \
    * the list.                                                                 \
    *                                                                           \
-   * NOTE: `listview`s are *non-owning*, it is responsability of the           \
+   * NOTE: `listview`s are *non-owning*, it is responsibility of the           \
    * caller to free eventual allocated items.                                  \
    *                                                                           \
    * Returns generic error codes `LV_OK` / `LV_FAIL`.                          \

@@ -12,7 +12,7 @@
  * macros, it exchanges code length for simplicity and compile time type
  * checking.
  *
- * "arrayviews" are *non owning*, it is responsability of the
+ * "arrayviews" are *non-owning*, it is responsibility of the
  * caller to free eventual allocated items.
  *
  * **On error codes**:
@@ -112,9 +112,9 @@ static inline size_t av_capacity(const void *array) {
 /*
  * Free an arrayview allocated with either `av_new()` or `av_empty()`.
  *
- * NOTE: "arrayviews" are *non owning*, it is responsability of the
+ * NOTE: "arrayviews" are *non owning*, it is responsibility of the
  * caller to free eventual allocated items.
- * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.
+ * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.
  */
 static inline int av_free(void *array) {
   fcl_nullguard(array, "NULL pointer", ARRAYVIEW_FAIL);
@@ -172,7 +172,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
    * Passing in 0 as `capacity` will set the new capacity to                   \
    * `ARRAYVIEW_INIT_CAPACITY`.                                                \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_resize_##name(T *arrptr[], size_t capacity) {                  \
     fcl_nullguard(arrptr, "NULL pointer", ARRAYVIEW_FAIL);                     \
@@ -204,7 +204,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Increase the capacity of an arrayview by `ARRAYVIEW_GROWTH_FACTOR`.       \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_grow_##name(T *arrptr[]) {                                     \
     fcl_nullguard(arrptr, "NULL pointer", ARRAYVIEW_FAIL);                     \
@@ -221,7 +221,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Append the specified `item` to the tail of the arrayview.                 \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_push_##name(T *arrptr[], const T item) {                       \
     fcl_nullguard(arrptr, "NULL pointer", ARRAYVIEW_FAIL);                     \
@@ -250,7 +250,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
    * Insert the specified `item` at `index`, automatically shifting            \
    * all items.                                                                \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_insert_##name(T *arrptr[], size_t index, const T item) {       \
     fcl_nullguard(arrptr, "NULL pointer", ARRAYVIEW_FAIL);                     \
@@ -415,7 +415,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
    * write the string representation of a single item (max size                \
    * `ARRAYVIEW_PRINTBUF`) to the buffer `buf`.                                \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_print_##name(                                                  \
       T array[], int (*to_string)(char *buf, size_t size, const T item)) {     \
@@ -452,7 +452,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Clear every item in the arrayview.                                        \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static inline int av_clear_##name(T array[]) {                               \
     fcl_nullguard(array, "NULL pointer", ARRAYVIEW_FAIL);                      \
@@ -481,7 +481,7 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Swap two items in the `array`.                                            \
    *                                                                           \
-   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYLIST_FAIL`.            \
+   * Returns generic error codes `ARRAYVIEW_OK` / `ARRAYVIEW_FAIL`.            \
    */                                                                          \
   static int av_swap_##name(T array[], size_t a, size_t b) {                   \
     fcl_nullguard(array, "NULL pointer", ARRAYVIEW_FAIL);                      \
