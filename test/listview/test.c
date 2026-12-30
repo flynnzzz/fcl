@@ -22,7 +22,7 @@ testcase(
     assert(lv_length(n) == 0);
 
     for (int i = 0; i < 100; i++) {
-      lv_append_int(&a, n, i);
+      lv_append_int(n, i);
     }
     for (int i = 0; i < 100; i++) {
       assert(lv_get_int(n, i) == i);
@@ -37,7 +37,7 @@ testcase(
     Node_int* n = lv_empty_int(&a);
 
     for (int i = 0; i < 100; i++) {
-      lv_append_int(&a, n, i);
+      lv_append_int(n, i);
     }
     assert(lv_length(n) == 100);
 
@@ -51,7 +51,7 @@ testcase(
     Node_int* n = lv_empty_int(NULL);
 
     for (int i = 0; i < 100; i++) {
-      lv_append_int(NULL, n, i);
+      lv_append_int(n, i);
     }
     assert(lv_length(n) == 100);
 
@@ -59,7 +59,7 @@ testcase(
     assert(lv_getf_int(n) == 0);
     assert(lv_get_int(n, 50) == 50);
 
-    lv_free_int(NULL, n);
+    lv_free_int(n);
 )
 
 testcase(
@@ -67,7 +67,7 @@ testcase(
     Node_int* n = lv_empty_int(NULL);
 
     for (int i = 0; i < 1000; i++) {
-      lv_append_int(NULL, n, i);
+      lv_append_int(n, i);
     }
     assert(lv_length(n) == 1000);
 
@@ -75,42 +75,42 @@ testcase(
     assert(lv_getf_int(n) == 0);
     assert(lv_get_int(n, 500) == 500);
 
-    lv_free_int(NULL, n);
+    lv_free_int(n);
 )
 
 testcase(
     insert,
-    Node_int* n = lv_empty_int(NULL);
     Allocator a = ar_allocator(&glob_arena);
+    Node_int* n = lv_empty_int(&a);
 
     for (int i = 0; i < 100; i++) {
-      lv_append_int(&a, n, i);
+      lv_append_int(n, i);
     }
 
     // insert in the middle
-    assert(lv_insert_int(&a, n, 50, 50));
+    assert(lv_insert_int(n, 50, 50));
     assert(lv_get_int(n, 50) == 50);
     assert(lv_get_int(n, 51) == 50);
     assert(lv_length(n) == 101);
 
     // insert at the end
-    assert(lv_insert_int(&a, n, 101, 101));
+    assert(lv_insert_int(n, 101, 101));
     assert(lv_get_int(n, 101) == 101);
     assert(lv_length(n) == 102);
 
     // insert at the start
-    assert(lv_insert_int(&a, n, 0, 0));
+    assert(lv_insert_int(n, 0, 0));
     assert(lv_get_int(n, 0) == 0);
     assert(lv_length(n) == 103);
 )
 
 testcase(
     remove,
-    Node_int* n = lv_empty_int(NULL);
     Allocator a = ar_allocator(&glob_arena);
+    Node_int* n = lv_empty_int(&a);
 
     for (int i = 0; i < 100; i++) {
-      lv_append_int(&a, n, i);
+      lv_append_int(n, i);
     }
 
     // remove 0: 0
