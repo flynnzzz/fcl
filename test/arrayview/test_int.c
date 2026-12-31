@@ -7,15 +7,11 @@
 
 #define FCL_ARRAYVIEW_IMPL
 #include "../../arrayview.h"
+#include "../../test.h"
 #include <assert.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-#define TEST(name)                                                             \
-  printf("Running %s... ", #name);                                             \
-  fflush(stdout);
-#define PASS() printf(" > PASSED\n")
 
 typedef int T;
 
@@ -25,9 +21,7 @@ static int err = 0;
 
 int int_to_string(T t, char *buf) { return snprintf(buf, 32, "%d", t); }
 
-static void test_empty_array() {
-  TEST("test_empty_array");
-
+testcase(test_empty_array,
   T *array = av_empty_T();
 
   assert(array != NULL);
@@ -35,12 +29,9 @@ static void test_empty_array() {
   assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_new_array() {
-  TEST("test_new_array");
-
+testcase(test_new_array,
   T *array = av_empty_T();
   assert(av_length(array) == 0);
   assert(av_free(array));
@@ -59,13 +50,9 @@ static void test_new_array() {
   assert(av_length(array) == 0);
   assert(av_capacity(array) == 44);
   assert(av_free(array));
+)
 
-  PASS();
-}
-
-static void test_push_basic() {
-  TEST("test_push_basic");
-
+testcase(test_push_basic,
   T *array = av_empty_T();
 
   av_push_T(&array, 1);
@@ -81,12 +68,9 @@ static void test_push_basic() {
   assert(array[2] == 3);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_push_capacity_growth() {
-  TEST("test_push_capacity_growth");
-
+testcase(test_push_capacity_growth,
   T *array = av_empty_T();
 
   for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY; i++) {
@@ -104,12 +88,9 @@ static void test_push_capacity_growth() {
   }
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_by_value_first_occurrence() {
-  TEST("test_remove_by_value_first_occurrence");
-
+testcase(test_remove_by_value_first_occurrence,
   T *array = av_empty_T();
 
   av_push_T(&array, 1);
@@ -130,13 +111,10 @@ static void test_remove_by_value_first_occurrence() {
   assert(array[2] == 3);
   assert(array[3] == 1);
 
-  PASS();
   assert(av_free(array));
-}
+)
 
-static void test_remove_nonexistent_value() {
-  TEST("test_remove_nonexistent_value");
-
+testcase(test_remove_nonexistent_value,
   T *array = av_empty_T();
 
   av_push_T(&array, 1);
@@ -149,12 +127,9 @@ static void test_remove_nonexistent_value() {
   assert(array[0] == 1);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_more_occurrences() {
-  TEST("test_remove_all_occurrences");
-
+testcase(test_remove_more_occurrences,
   T *array = av_empty_T();
 
   av_push_T(&array, 5);
@@ -176,12 +151,9 @@ static void test_remove_more_occurrences() {
   assert(array[2] == 5);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_iremove_basic() {
-  TEST("test_iremove_basic");
-
+testcase(test_iremove_basic,
   T *array = av_empty_T();
 
   av_push_T(&array, 1);
@@ -192,20 +164,16 @@ static void test_iremove_basic() {
 
   assert(av_length(array) == 5);
 
-  // Remove element at index 2 (value 3)
   av_rmat_T(array, 2, &err);
   assert(err == ARRAYVIEW_OK);
 
   assert(av_length(array) == 4);
-  assert(array[2] == 4); // Element shifted from index 3
+  assert(array[2] == 4);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_iremove_first_and_last() {
-  TEST("test_iremove_first_and_last");
-
+testcase(test_iremove_first_and_last,
   T *array = av_empty_T();
 
   av_push_T(&array, 10);
@@ -231,12 +199,9 @@ static void test_iremove_first_and_last() {
   assert(av_length(array) == 2);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_iremove_empty_array() {
-  TEST("test_iremove_empty_array");
-
+testcase(test_iremove_empty_array,
   T *array = av_empty_T();
   assert(av_rm_T(array, 0, NULL, &err) == ARRAYVIEW_TYPEFAIL(int));
   assert(err == ARRAYVIEW_FAIL);
@@ -246,12 +211,9 @@ static void test_iremove_empty_array() {
   assert(err == ARRAYVIEW_FAIL);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_iremove_middle_element() {
-  TEST("test_iremove_middle_element");
-
+testcase(test_iremove_middle_element,
   T *array = av_empty_T();
 
   av_push_T(&array, 100);
@@ -267,15 +229,12 @@ static void test_iremove_middle_element() {
 
   assert(av_length(array) == 4);
   assert(array[1] == 200);
-  assert(array[2] == 400); // Was at index 3
+  assert(array[2] == 400);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_push_remove_same_value() {
-  TEST("test_push_remove_same_value");
-
+testcase(test_push_remove_same_value,
   T *array = av_empty_T();
 
   av_push_T(&array, 10);
@@ -291,12 +250,9 @@ static void test_push_remove_same_value() {
   assert(av_length(array) == 0);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_push_remove_T() {
-  TEST("test_push_remove_T");
-
+testcase(test_push_remove_T,
   T *array = av_empty_T();
 
   av_push_T(&array, 1);
@@ -305,29 +261,23 @@ static void test_push_remove_T() {
 
   assert(av_length(array) == 3);
 
-  // Remove middle value
   av_rm_T(array, 2, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 2);
   assert(array[0] == 1);
   assert(array[1] == 3);
 
-  // Insert another value
   av_push_T(&array, 4);
   assert(av_length(array) == 3);
   assert(array[1] == 3);
   assert(array[2] == 4);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_capacity_boundary() {
-  TEST("test_capacity_boundary");
-
+testcase(test_capacity_boundary,
   T *array = av_empty_T();
 
-  // Insert many elements to near capacity
   for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY - 1; i++) {
     av_push_T(&array, i);
   }
@@ -335,19 +285,15 @@ static void test_capacity_boundary() {
   assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY - 1);
   assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
 
-  // Insert one more to trigger growth
   av_push_T(&array, ARRAYVIEW_INIT_CAPACITY - 1);
 
   assert(av_length(array) == ARRAYVIEW_INIT_CAPACITY);
   assert(av_capacity(array) >= ARRAYVIEW_INIT_CAPACITY);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_at_boundary() {
-  TEST("test_remove_at_boundary");
-
+testcase(test_remove_at_boundary,
   T *array = av_empty_T();
 
   for (size_t i = 1; i <= 5; i++) {
@@ -355,23 +301,18 @@ static void test_remove_at_boundary() {
   }
   assert(av_length(array) == 5);
 
-  // Remove last element
   av_rm_T(array, 5, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 4);
 
-  // Remove new last element
   av_rm_T(array, 4, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 3);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_iremove_out_of_bounds() {
-  TEST("test_iremove_out_of_bounds");
-
+testcase(test_iremove_out_of_bounds,
   T *array = av_empty_T();
 
   for (size_t i = 0; i < 10; i++) {
@@ -381,47 +322,38 @@ static void test_iremove_out_of_bounds() {
 
   assert(av_rmat_T(array, -1, &err) == ARRAYVIEW_TYPEFAIL(int));
   assert(err == ARRAYVIEW_FAIL);
-  assert(av_length(array) == 10); // Should still be 10
+  assert(av_length(array) == 10);
 
   assert(av_rmat_T(array, 99, &err) == ARRAYVIEW_TYPEFAIL(int));
   assert(err == ARRAYVIEW_FAIL);
-  assert(av_length(array) == 10); // Should still be 10
+  assert(av_length(array) == 10);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_first_occurrence_edge_case() {
-  TEST("test_remove_first_occurrence_edge_case");
-
+testcase(test_remove_first_occurrence_edge_case,
   T *array = av_empty_T();
 
-  // All elements are the same value
   for (size_t i = 0; i < 5; i++) {
     av_push_T(&array, 42);
   }
 
   assert(av_length(array) == 5);
 
-  // Remove should only remove first occurrence
   av_rm_T(array, 42, NULL, &err);
   assert(err == ARRAYVIEW_OK);
 
   assert(av_length(array) == 4);
-  assert(array[0] == 42); // Still has 42 at index 0 (was the second original)
+  assert(array[0] == 42);
 
-  // Remove again - should still be first remaining occurrence
   av_rm_T(array, 42, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 3);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_mixed_operations() {
-  TEST("test_mixed_operations");
-
+testcase(test_mixed_operations,
   T *array = av_empty_T();
 
   av_push_T(&array, 10);
@@ -431,32 +363,25 @@ static void test_mixed_operations() {
 
   assert(av_length(array) == 4);
 
-  // Remove middle value
   av_rm_T(array, 30, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 3);
 
-  // Insert new value
   av_push_T(&array, 99);
   assert(av_length(array) == 4);
 
-  // Remove first value
   av_rmat_T(array, 0, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 3);
 
-  // Remove last value
   av_rmat_T(array, av_length(array) - 1, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 2);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_empty_value_removal() {
-  TEST("test_empty_value_removal");
-
+testcase(test_empty_value_removal,
   T *array = av_empty_T();
 
   av_push_T(&array, 0);
@@ -465,7 +390,6 @@ static void test_empty_value_removal() {
 
   assert(av_length(array) == 3);
 
-  // Remove 0 (valid integer value, not empty array)
   av_rm_T(array, 0, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 2);
@@ -473,12 +397,9 @@ static void test_empty_value_removal() {
   assert(array[1] == 2);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_negative_value_removal() {
-  TEST("test_negative_value_removal");
-
+testcase(test_negative_value_removal,
   T *array = av_empty_T();
 
   av_push_T(&array, -100);
@@ -487,7 +408,6 @@ static void test_negative_value_removal() {
 
   assert(av_length(array) == 3);
 
-  // Remove negative value
   av_rm_T(array, -100, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 2);
@@ -495,12 +415,9 @@ static void test_negative_value_removal() {
   assert(array[1] == 100);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_large_number_of_items() {
-  TEST("test_large_number_of_items");
-
+testcase(test_large_number_of_items,
   T *array = av_empty_T();
 
   for (size_t i = 0; i < 1000; i++) {
@@ -519,12 +436,9 @@ static void test_large_number_of_items() {
   assert(av_length(array) == 998);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_then_push_same() {
-  TEST("test_remove_then_push_same");
-
+testcase(test_remove_then_push_same,
   T *array = av_empty_T();
 
   av_push_T(&array, 5);
@@ -534,23 +448,18 @@ static void test_remove_then_push_same() {
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 0);
 
-  // Insert same value again
   av_push_T(&array, 5);
   assert(av_length(array) == 1);
   assert(array[0] == 5);
 
-  // Remove again - should be empty
   av_rm_T(array, 5, NULL, &err);
   assert(err == ARRAYVIEW_OK);
   assert(av_length(array) == 0);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_print_empty_array() {
-  TEST("test_print_empty_array");
-
+testcase(test_print_empty_array,
   T *array = av_empty_T();
 
 #ifdef ARRAYVIEW_TEST_LOG
@@ -560,12 +469,9 @@ static void test_print_empty_array() {
   assert(av_length(array) == 0);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_print_single_element() {
-  TEST("test_print_single_element");
-
+testcase(test_print_single_element,
   T *array = av_empty_T();
   av_push_T(&array, 42);
 
@@ -577,12 +483,9 @@ static void test_print_single_element() {
   assert(av_length(array) == 1);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_all_functions_used() {
-  TEST("test_all_functions_used");
-
+testcase(test_all_functions_used,
   T *array = av_empty_T();
   assert(av_length(array) == 0);
   assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
@@ -607,39 +510,25 @@ static void test_all_functions_used() {
 
   assert(av_free(array));
   assert(av_free(array2));
-  PASS();
-}
+)
 
-static void test_new_exceed_maximum_capacity() {
-  TEST("test_new_exceed_maximum_capacity");
-
+testcase(test_new_exceed_maximum_capacity,
   T *array = av_new_T(avH_maxcap(int));
   assert(array == NULL);
+)
 
-  PASS();
-}
-
-static void test_create_large_number() {
-  TEST("test_create_large_number");
-
+testcase(test_create_large_number,
   T *array = av_new_T(avH_maxcap(int) - 1);
   assert(!array);
   assert(!av_free(array));
+)
 
-  PASS();
-}
-
-static void test_nullptr_guard() {
-  TEST("test_nullptr_guard");
-
+testcase(test_nullptr_guard,
   assert(av_length(NULL) == ARRAYVIEW_SIZEFAIL);
   assert(av_capacity(NULL) == ARRAYVIEW_SIZEFAIL);
+)
 
-  PASS();
-}
-static void test_insert_start() {
-  TEST("test_insert_start");
-
+testcase(test_insert_start,
   T *array = av_empty_T();
 
   assert(av_push_T(&array, 100));
@@ -669,12 +558,9 @@ static void test_insert_start() {
   assert(av_length(array) == 9);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_insert_end() {
-  TEST("test_insert_end");
-
+testcase(test_insert_end,
   T *array = av_empty_T();
 
   assert(av_push_T(&array, 100));
@@ -706,12 +592,9 @@ static void test_insert_end() {
   assert(av_length(array) == 9);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_insert_middle() {
-  TEST("test_insert_middle");
-
+testcase(test_insert_middle,
   T *array = av_empty_T();
 
   assert(av_push_T(&array, 100));
@@ -753,12 +636,9 @@ static void test_insert_middle() {
   assert(array[1] == 7000);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_insert_fail() {
-  TEST("test_insert_fail");
-
+testcase(test_insert_fail,
   T *array = av_empty_T();
 
   assert(av_push_T(&array, 100));
@@ -782,12 +662,9 @@ static void test_insert_fail() {
   assert(av_insert_T(&nullarray, 0, 0) == ARRAYVIEW_FAIL);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_all() {
-  TEST("test_remove_all");
-
+testcase(test_remove_all,
   T *array = av_empty_T();
 
   assert(av_push_T(&array, 100));
@@ -831,12 +708,9 @@ static void test_remove_all() {
   assert(av_length(array) == 0);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_all_same() {
-  TEST("test_remove_all_same");
-
+testcase(test_remove_all_same,
   T *array = av_empty_T();
   size_t orig_len = 14;
   assert(av_push_T(&array, 8));
@@ -870,13 +744,9 @@ static void test_remove_all_same() {
 #endif
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_remove_all_alternating() {
-  TEST("test_remove_all_alternating");
-
-  // {8, 8, 1, 8, 8, 8, 2, 8}
+testcase(test_remove_all_alternating,
   T *array = av_empty_T();
   assert(av_push_T(&array, 8));
   assert(av_push_T(&array, 8));
@@ -898,12 +768,9 @@ static void test_remove_all_alternating() {
 #endif
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_grow_basic() {
-  TEST("test_grow_generic");
-
+testcase(test_grow_basic,
   T *array = av_empty_T();
   for (size_t i = 0; i < ARRAYVIEW_INIT_CAPACITY; i++) {
     av_push_T(&array, 90);
@@ -921,7 +788,6 @@ static void test_grow_basic() {
   }
   assert(array[j] == 91);
 
-// #define ARRAYVIEW_TEST_LOG()
 #ifdef ARRAYVIEW_TEST_LOG
   puts("");
   for (size_t i = 0; i < av_length(array); i++) {
@@ -930,12 +796,9 @@ static void test_grow_basic() {
 #endif
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_grow_manual() {
-  TEST("test_grow_manual");
-
+testcase(test_grow_manual,
   T *array = av_empty_T();
   assert(av_length(array) == 0);
   assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
@@ -955,12 +818,9 @@ static void test_grow_manual() {
   assert(av_grow_T(NULL) == ARRAYVIEW_FAIL);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_resize_basic() {
-  TEST("test_resize_basic");
-
+testcase(test_resize_basic,
   T *array = av_empty_T();
   assert(av_length(array) == 0);
   assert(av_capacity(array) == ARRAYVIEW_INIT_CAPACITY);
@@ -989,12 +849,9 @@ static void test_resize_basic() {
   assert(av_capacity(array) == 50);
 
   assert(av_free(array));
-  PASS();
-}
+)
 
-static void test_resize_edge_cases() {
-  TEST("test_resize_edge_cases");
-
+testcase(test_resize_edge_cases,
   T *arr = av_empty_T();
   assert(av_length(arr) == 0);
   assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
@@ -1041,12 +898,9 @@ static void test_resize_edge_cases() {
   assert(av_length(arr) == 6);
 
   assert(av_free(arr));
-  PASS();
-}
+)
 
-static void test_clear() {
-  TEST("test_clear");
-
+testcase(test_clear,
   T *arr = av_empty_T();
   assert(av_length(arr) == 0);
   assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
@@ -1066,14 +920,11 @@ static void test_clear() {
   }
 
   assert(av_free(arr));
-  PASS();
-}
+)
 
 static T reverse_cmp(T a, T b) { return (a != b) ? 0 : 1; }
 
-static void test_contains() {
-  TEST("test_contains");
-
+testcase(test_contains,
   T *arr = av_empty_T();
   assert(av_length(arr) == 0);
   assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
@@ -1099,16 +950,12 @@ static void test_contains() {
   assert(av_contains_T(arr, 1, reverse_cmp) == 0);
   assert(av_contains_T(arr, 2, reverse_cmp) == 0);
 
-  // skips `100` and returns on the first different item
   assert(av_contains_T(arr, 100, reverse_cmp) == 1);
 
   assert(av_free(arr));
-  PASS();
-}
+)
 
-static void test_copy() {
-  TEST("test_copy");
-
+testcase(test_copy,
   T *arr = av_empty_T();
   assert(av_length(arr) == 0);
   assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
@@ -1144,12 +991,9 @@ static void test_copy() {
   assert(av_free(arr1));
   assert(av_free(empty));
   assert(av_free(emptycopy));
-  PASS();
-}
+)
 
-static void test_swap() {
-  TEST("test_swap");
-
+testcase(test_swap,
   T *arr = av_empty_T();
   assert(av_length(arr) == 0);
   assert(av_capacity(arr) == ARRAYVIEW_INIT_CAPACITY);
@@ -1204,12 +1048,10 @@ static void test_swap() {
   assert(av_swap_T(arr, 0, av_length(arr)) == ARRAYVIEW_FAIL);
 
   assert(av_free(arr));
-  PASS();
-}
+)
 
-int main() {
-  puts("=== Running ArrayList Tests for integer type ===\n");
-
+tst_execute(
+  "ArrayList integer",
   test_empty_array();
   test_new_array();
   test_push_basic();
@@ -1253,8 +1095,4 @@ int main() {
   test_contains();
   test_copy();
   test_swap();
-
-  puts("\n=== All Tests Completed for interger type ===");
-
-  return 0;
-}
+)
