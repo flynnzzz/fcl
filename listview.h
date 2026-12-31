@@ -531,6 +531,8 @@ static inline size_t lv_length(const void* head) {
     fcl_nullguard(head, "NULL pointer", NULL);                                 \
                                                                                \
     size_t len = lv_length(head);                                              \
+    if (len == 0)                                                              \
+        return NULL;                                                           \
     const Allocator* a = __alctr_or_default(alctr);                            \
                                                                                \
     T* n = (T *)a->alloc(a, sizeof(T) * len);                                  \

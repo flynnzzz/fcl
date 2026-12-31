@@ -63,6 +63,9 @@ $(BINDIR)/ar_test_edge: $(TESTDIR)/arena/edge.c $(SRCDIR)/arena.h $(SRCDIR)/test
 $(BINDIR)/lv_test: $(TESTDIR)/listview/test.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
 	$(COMPILE)
 
+$(BINDIR)/lv_test_edge: $(TESTDIR)/listview/edge.c $(SRCDIR)/arena.h $(SRCDIR)/test.h | $(BINDIR)
+	$(COMPILE)
+
 # --- Valgrind runs ---
 
 # Run Valgrind over every binary passed in $(1), appending to the log.
@@ -79,7 +82,7 @@ av-test: $(BINDIR)/av_test_int $(BINDIR)/av_test_person | $(LOGDIR)
 ar-test: $(BINDIR)/ar_test $(BINDIR)/ar_test_edge | $(LOGDIR)
 	$(call run_valgrind,$^)
 
-lv-test: $(BINDIR)/lv_test | $(LOGDIR)
+lv-test: $(BINDIR)/lv_test $(BINDIR)/lv_test_edge | $(LOGDIR)
 	$(call run_valgrind,$^)
 
 # --- Run showcase programs ---
