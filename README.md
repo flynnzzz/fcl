@@ -19,7 +19,7 @@ Generic, type safe and non-owning dynamic arrays.
 
 #### Quickstart
 
-- `av_define()` -> Define arrayview for the specified type. Generator macro.
+- `ARRAYVIEW_DEFINE(Name, T)` -> Define arrayview for the specified type. Generator macro.
 - `av_create_*()` -> Creates a dynamic array of the specified size. Arraylist constructor.
 - `av_push_*()` -> Appends an item to the tail an array.
 - `av_rmat_*()` -> Removes item at the specified index.

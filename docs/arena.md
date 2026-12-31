@@ -23,11 +23,6 @@ Arena allocator interface. Implementation is enabled by defining `FCL_ARENA_IMPL
 | `GiB(n)` | `n` gigabytes in bytes. |
 
 
-### Alignment helpers
-
-- `arH_align_up(current, alignment)` — align `current` up to a power-of-two `alignment`. Returns `NULL` on failure (alignment is zero or not a power of two).
-- `arH_def_align(size)` — compute the default alignment for a generic memory block of `size`.
-
 ## Initialization
 
 - `ARENA_GLOB_INIT(arena, cap)` — initialize a global-scope `Arena` variable with a static pool of `cap` bytes. `arena` must not already be declared.

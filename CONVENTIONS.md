@@ -1,6 +1,6 @@
 # FCL Coding Conventions
 
-Coding convetions instructions for working in this repository (`fcl`): a collection
+Coding conventions instructions for working in this repository (`fcl`): a collection
 of single-header, embeddable C utility modules.
 
 ## Module structure
