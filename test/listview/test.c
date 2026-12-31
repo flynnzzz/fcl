@@ -12,15 +12,13 @@ int int_to_str(char* buf, size_t size, const int item) {
   return snprintf(buf, size, "%d", item);
 }
 
-testcase(
-    empty_list,
+testcase(test_empty_list,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* empty = lv_empty_int(&a);
     assert(lv_length(empty) == 0);
 )
 
-testcase(
-    append,
+testcase(test_append,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
     assert(lv_length(n) == 0);
@@ -35,8 +33,7 @@ testcase(
     assert(lv_length(n) == 100);
 )
 
-testcase(
-    getters,
+testcase(test_getters,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -50,8 +47,7 @@ testcase(
     assert(lv_get_int(n, 50) == 50);
 )
 
-testcase(
-    default_allocator,
+testcase(test_default_allocator,
     Node_int* n = lv_empty_int(NULL);
 
     for (int i = 0; i < 100; i++) {
@@ -66,8 +62,7 @@ testcase(
     lv_free_int(n);
 )
 
-testcase(
-    large_list,
+testcase(test_large_list,
     Node_int* n = lv_empty_int(NULL);
 
     for (int i = 0; i < 1000; i++) {
@@ -82,8 +77,7 @@ testcase(
     lv_free_int(n);
 )
 
-testcase(
-    insert,
+testcase(test_insert,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -108,8 +102,7 @@ testcase(
     assert(lv_length(n) == 103);
 )
 
-testcase(
-    remove,
+testcase(test_remove,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -133,8 +126,7 @@ testcase(
     assert(lv_length(n) == 97);
 )
 
-testcase(
-    from_array,
+testcase(test_from_array,
     int arr[] = { 1, 2, 3, 4, 5 };
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_from_array_int(&a, arr, 5);
@@ -145,8 +137,7 @@ testcase(
     assert(lv_get_int(n, 4) == 5);
 )
 
-testcase(
-    to_array,
+testcase(test_to_array,
     int arr[] = { 7, 8, 9 };
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_from_array_int(&a, arr, 3);
@@ -158,8 +149,7 @@ testcase(
     assert(out[2] == 9);
 )
 
-testcase(
-    print,
+testcase(test_print,
     int arr[] = { 1, 2, 3 };
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_from_array_int(&a, arr, 3);
@@ -168,8 +158,7 @@ testcase(
     assert(lv_print_int(n, NULL) == LV_OK);
 )
 
-testcase(
-    iteration,
+testcase(test_iteration,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -197,8 +186,7 @@ testcase(
     }
 )
 
-testcase(
-    empty_getters,
+testcase(test_empty_getters,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -207,8 +195,7 @@ testcase(
     assert(lv_get_int(n, 0) == 0);
 )
 
-testcase(
-    out_of_bounds,
+testcase(test_out_of_bounds,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -223,8 +210,7 @@ testcase(
     assert(lv_length(n) == 5);
 )
 
-testcase(
-    null_guards,
+testcase(test_null_guards,
     assert(lv_length(NULL) == LV_SIZEFAIL);
     assert(lv_get_int(NULL, 0) == 0);
     assert(lv_getl_int(NULL) == 0);
@@ -238,8 +224,7 @@ testcase(
     assert(lv_to_array_int(NULL, NULL) == NULL);
 )
 
-testcase(
-    single_item,
+testcase(test_single_item,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -253,8 +238,7 @@ testcase(
     assert(lv_length(n) == 0);
 )
 
-testcase(
-    mixed_operations,
+testcase(test_mixed_operations,
     Allocator a = ar_allocator(&glob_arena);
     Node_int* n = lv_empty_int(&a);
 
@@ -276,8 +260,7 @@ testcase(
     assert(lv_get_int(n, 2) == 4);
 )
 
-testcase(
-    free,
+testcase(test_free,
     Node_int* n = lv_empty_int(NULL);
 
     for (int i = 0; i < 10; i++) {

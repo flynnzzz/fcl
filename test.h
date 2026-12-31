@@ -9,8 +9,8 @@
 #define PASS() puts(" > PASSED")
 
 #define testcase(case, ...)                                                    \
-  static void test_##case (){                                                  \
-      START_TEST("test_" #case);                                               \
+  static void case (){                                                         \
+      START_TEST(#case);                                                       \
       __VA_ARGS__                                                              \
       PASS();                                                                  \
 }

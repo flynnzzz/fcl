@@ -24,8 +24,7 @@ static inline void print_person(const Person p) {
 // Helper macro to check if arena is dynamic - defined before tests
 #define arena_dynamic(a) ((a).dynamic)
 
-testcase(
-  zero_capacity,
+testcase(test_zero_capacity,
   // Test initializing with very small capacity
   Arena a;
   ARENA_INIT(a, 0);
@@ -44,8 +43,7 @@ testcase(
   assert(ar_destroy(&a) == ARENA_FAIL);
 )
 
-testcase(
-  null_arena_destroy,
+testcase(test_null_arena_destroy,
   Arena *a = NULL;
   // Attempting to destroy NULL arena pointer
   assert(ar_destroy(a) == ARENA_FAIL);
@@ -61,8 +59,7 @@ testcase(
   }
 )
 
-testcase(
-  dynamic_arena_null_destroy,
+testcase(test_dynamic_arena_null_destroy,
   Arena *dyn = ar_new(KiB(1));
   
   if (dyn != NULL) {
@@ -79,8 +76,7 @@ testcase(
   }
 )
 
-testcase(
-  rewind_beyond_offset,
+testcase(test_rewind_beyond_offset,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -100,8 +96,7 @@ testcase(
   }
 )
 
-testcase(
-  rewind_to_zero,
+testcase(test_rewind_to_zero,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -119,8 +114,7 @@ testcase(
   }
 )
 
-testcase(
-  rewind_partial_clears,
+testcase(test_rewind_partial_clears,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -138,8 +132,7 @@ testcase(
   }
 )
 
-testcase(
-  very_small_allocation,
+testcase(test_very_small_allocation,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -152,8 +145,7 @@ testcase(
   assert(*byte_p == 0xFF);
 )
 
-testcase(
-  very_large_allocation_request,
+testcase(test_very_large_allocation_request,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -166,8 +158,7 @@ testcase(
   assert(large_p == NULL);  // Static arena cannot grow
 )
 
-testcase(
-  type_allocation_edge,
+testcase(test_type_allocation_edge,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -215,8 +206,7 @@ testcase(
   assert(ld_p != NULL);
 )
 
-testcase(
-  empty_cstring_allocation,
+testcase(test_empty_cstring_allocation,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -237,8 +227,7 @@ testcase(
   assert(strcmp(str2, "hello") == 0);
 )
 
-testcase(
-  zero_sized_array_allocation,
+testcase(test_zero_sized_array_allocation,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -255,8 +244,7 @@ testcase(
   }
 )
 
-testcase(
-  pointer_sized_allocation,
+testcase(test_pointer_sized_allocation,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -266,8 +254,7 @@ testcase(
   assert(*ptr_p == (uptr)0x123456789ABCDEFULL);
 )
 
-testcase(
-  multiple_successive_allocations,
+testcase(test_multiple_successive_allocations,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -296,8 +283,7 @@ testcase(
   assert(chars[0] == 0);
 )
 
-testcase(
-  allocation_then_dynamic_destruct,
+testcase(test_allocation_then_dynamic_destruct,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -321,8 +307,7 @@ testcase(
   }
 )
 
-testcase(
-  alignment_edge_cases,
+testcase(test_alignment_edge_cases,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -351,8 +336,7 @@ testcase(
   #endif
 )
 
-testcase(
-  person_struct_complex_allocation,
+testcase(test_person_struct_complex_allocation,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -373,8 +357,7 @@ testcase(
   assert(people[0].salary >= 0);
 )
 
-testcase(
-  nested_allocation_patterns,
+testcase(test_nested_allocation_patterns,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -396,8 +379,7 @@ testcase(
   for (int i = 0; i < 100; i++) int_ptr2[i] = -i;
 )
 
-testcase(
-  mixed_type_allocation_and_read,
+testcase(test_mixed_type_allocation_and_read,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -425,8 +407,7 @@ testcase(
   assert(int_arr[2] == 30);
 )
 
-testcase(
-  arena_dynamic_growth_limit,
+testcase(test_arena_dynamic_growth_limit,
   Arena *dyn = ar_new(KiB(1));
   
   if (dyn != NULL) {
@@ -451,8 +432,7 @@ testcase(
   }
 )
 
-testcase(
-  pointer_arithmetic_safety,
+testcase(test_pointer_arithmetic_safety,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -470,8 +450,7 @@ testcase(
   }
 )
 
-testcase(
-  offset_capacity_relationship,
+testcase(test_offset_capacity_relationship,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -491,8 +470,7 @@ testcase(
   assert(huge_p == NULL);
 )
 
-testcase(
-  max_capacity_initialization,
+testcase(test_max_capacity_initialization,
   Arena *dyn = ar_new(GiB(1));  // Try to initialize with huge capacity
   
   if (dyn != NULL) {
@@ -509,8 +487,7 @@ testcase(
   }
 )
 
-testcase(
-  memory_corruption_detection_via_offset,
+testcase(test_memory_corruption_detection_via_offset,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -531,8 +508,7 @@ testcase(
   }
 )
 
-testcase(
-  pool_memory_initialization,
+testcase(test_pool_memory_initialization,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -551,8 +527,7 @@ testcase(
   }
 )
 
-testcase(
-  arena_offset_boundary_checks,
+testcase(test_arena_offset_boundary_checks,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -571,8 +546,7 @@ testcase(
   assert(after_alloc2 >= after_alloc1);
 )
 
-testcase(
-  destroy_after_multiple_ops,
+testcase(test_destroy_after_multiple_ops,
   Arena *dyn = ar_new(KiB(1));
   
   if (dyn) {
@@ -593,8 +567,7 @@ testcase(
   }
 )
 
-testcase(
-  concurrent_type_allocations,
+testcase(test_concurrent_type_allocations,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -618,8 +591,7 @@ testcase(
   assert(d != NULL);
 )
 
-testcase(
-  array_alignment_check,
+testcase(test_array_alignment_check,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -634,8 +606,7 @@ testcase(
   }
 )
 
-testcase(
-  string_boundary_allocation,
+testcase(test_string_boundary_allocation,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -646,8 +617,7 @@ testcase(
   assert(strcmp(exact_str, "hello") == 0);
 )
 
-testcase(
-  overflow_protection,
+testcase(test_overflow_protection,
   Arena a;
   ARENA_INIT(a, MiB(1));
   
@@ -666,8 +636,7 @@ testcase(
   assert(overflow == NULL);  // Can't allocate beyond remaining space
 )
 
-testcase(
-  arena_reset_test,
+testcase(test_arena_reset_test,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -686,8 +655,7 @@ testcase(
   assert(new_ptr != NULL);
 )
 
-testcase(
-  very_different_type_sizes,
+testcase(test_very_different_type_sizes,
   Arena a;
   ARENA_INIT(a, KiB(1));
   
@@ -703,8 +671,7 @@ testcase(
   }
 )
 
-testcase(
-  alignment_mismatch_test,
+testcase(test_alignment_mismatch_test,
   // Try to allocate something with mismatched alignment expectations
   #ifdef FCL_ARENA_IMPL
   {

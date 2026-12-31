@@ -25,14 +25,12 @@ static inline void print_person(const Person p) {
 
 ARENA_GLOB_INIT(Glob, KiB(1));
 
-testcase(
-  arena_global_init,
+testcase(test_arena_global_init,
   assert(Glob.capacity == KiB(1));
   assert(Glob.offset == 0);
 )
 
-testcase(
-  arena_global_alloc,
+testcase(test_arena_global_alloc,
   int *d = ar_ntalloc(&Glob, 1, int);
   assert(Glob.offset == 4);
   int *e = ar_ntalloc(&Glob, 1, int);
@@ -49,16 +47,14 @@ testcase(
 #endif
 )
 
-testcase(
-  arena_stack_init,
+testcase(test_arena_stack_init,
   Arena stck;
   ARENA_INIT(stck, KiB(2));
   assert(stck.capacity == KiB(2));
   assert(stck.offset == 0);
 )
 
-testcase(
-  arena_stack_alloc,
+testcase(test_arena_stack_alloc,
   Arena stck;
   ARENA_INIT(stck, KiB(2));
 
@@ -78,8 +74,7 @@ testcase(
 #endif
 )
 
-testcase(
-  arena_dyn_init,
+testcase(test_arena_dyn_init,
   Arena *dyn = ar_new(MiB(1));
   assert(dyn->capacity == MiB(1));
   assert(dyn->offset == 0);
@@ -87,8 +82,7 @@ testcase(
   ar_destroy(dyn);
 )
 
-testcase(
-  arena_dyn_alloc,
+testcase(test_arena_dyn_alloc,
   Arena *dyn = ar_new(KiB(1));
   assert(dyn->offset == 0);
 
@@ -110,8 +104,7 @@ testcase(
   ar_destroy(dyn);
 )
 
-testcase(
-  struct_alloc,
+testcase(test_struct_alloc,
   Arena stack;
   ARENA_INIT(stack, MiB(1));
 
@@ -161,8 +154,7 @@ testcase(
 #endif
 )
 
-testcase(
-  various_allocs,
+testcase(test_various_allocs,
   Arena stack;
   ARENA_INIT(stack, KiB(1));
 
@@ -218,8 +210,7 @@ testcase(
 #endif
 )
 
-testcase(
-  arena_destroy,
+testcase(test_arena_destroy,
   Arena a;
   ARENA_INIT(a, KiB(1));
   ar_ntalloc(&a, 10, int);
@@ -234,8 +225,7 @@ testcase(
   assert(ar_destroy(b) == ARENA_OK);
 )
 
-testcase(
-  arena_rewind,
+testcase(test_arena_rewind,
   Arena a;
   ARENA_INIT(a, KiB(1));
   ar_malloc(&a, 500);
@@ -249,8 +239,7 @@ testcase(
   }
 )
 
-testcase(
-  arena_clear,
+testcase(test_arena_clear,
   Arena a;
   ARENA_INIT(a, KiB(1));
   ar_ntalloc(&a, 100, int);
@@ -261,8 +250,7 @@ testcase(
   }
 )
 
-testcase(
-  arena_print,
+testcase(test_arena_print,
   Arena a, b, c, d;
   ARENA_INIT(a, 10);
   ar_malloc(&a, 10);
@@ -282,8 +270,7 @@ testcase(
 
 )
 
-testcase(
-  arena_grow,
+testcase(test_arena_grow,
   Arena* a = ar_new(sizeof(int));
   assert(a->capacity == sizeof(int));
 #ifdef AR_DEBUG_LOG
