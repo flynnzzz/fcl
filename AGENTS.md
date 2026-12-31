@@ -105,3 +105,51 @@ Since modules are header-only with static implementations:
 
 - Never include a module in more than one translation unit without `FCL_<MODULE>_IMPL` defined
 - For showcase/demo programs, place code in `showcase/<name>.c` with appropriate include guards
+
+---
+
+# File editing rules
+
+## Every edit
+1. Read the target lines right before editing. Never edit from memory.
+2. Copy the old text exactly: same tabs, spaces and backslashes. Do not include line numbers from the viewer.
+3. The old text must match exactly once. If it matches more than once, add surrounding lines.
+4. Make the smallest complete edit. Do not rewrite the whole file.
+5. After editing, read the changed lines again, then compile.
+6. If an edit fails, re-read the file. Do not retry the same text or guess.
+
+## C macros
+- Treat a multi-line macro as ONE unit. Replace it all, from `#define` to its last line.
+- Every line except the last ends with `\`. The last line has none.
+- Nothing may follow `\`, not even a space.
+- Never use `//` inside a multi-line macro: it swallows the following lines. Use `/* */`.
+- No `#if`, `#define` or `#include` inside a macro body.
+- Do not realign the backslashes of lines you are not changing, unless the whole macro is being replaced.
+- Put parentheses around each parameter use and around the whole expression.
+- Wrap multiple statements in `do { ... } while (0)` with no semicolon after it.
+- Arguments may be evaluated more than once. Do not pass `i++` or calls with side effects.
+- `#x` and `x##y` do not expand `x` first. Use a second helper macro if expansion is needed.
+
+Correct:
+
+```c
+#define SWAP_INT(a, b)      \
+    do {                    \
+        int tmp_ = (a);     \
+        (a) = (b);          \
+        (b) = tmp_;         \
+    } while (0)
+```
+
+## Escaping
+- If tool arguments are JSON, write one file backslash as `\\` and a newline as `\n`.
+- If tool arguments are raw text, write `\` exactly as it appears in the file.
+- After the first edit, read the file to confirm which applies.
+- In a shell, write code with a quoted heredoc so nothing is altered: `cat > file.h << 'EOF'`
+- Do not use `sed` or `echo` for multi-line macros.
+
+## Checks
+- Space after a backslash (should print nothing): `grep -nE '\\[[:space:]]+$' file.h`
+- Show tabs and line endings: `sed -n '10,20p' file.h | cat -A` (`^I` is a tab, `^M` is CRLF)
+- Compile: `gcc -Wall -Wextra -fsyntax-only file.c`
+- See the expansion: `gcc -E -P file.c`
