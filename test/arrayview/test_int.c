@@ -1051,7 +1051,7 @@ testcase(test_swap,
 )
 
 tst_execute(
-  "ArrayList integer",
+  "ArrayView integer",
   test_empty_array();
   test_new_array();
   test_push_basic();

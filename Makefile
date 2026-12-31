@@ -23,11 +23,11 @@ TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_tes
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test al-test ar-test arrayview arena optional
+.PHONY: all clean test av-test ar-test lv-test arrayview arena optional
 
 all: $(APP_TARGETS) $(TEST_TARGETS)
 
-test: al-test ar-test
+test: av-test ar-test lv-test
 
 $(BINDIR) $(LOGDIR):
 	@mkdir -p $@

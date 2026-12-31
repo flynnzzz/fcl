@@ -1163,7 +1163,7 @@ testcase(test_swap,
 )
 
 tst_execute(
-  "ArrayList Person",
+  "ArrayView Person",
   test_empty_array();
   test_new_array();
   test_push_basic();
