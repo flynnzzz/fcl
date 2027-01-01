@@ -237,7 +237,7 @@ static inline size_t lv_length(const void* head) {
    * circular doubly linked chain.                                             \
    */                                                                          \
   typedef struct fcl_node_##name {                                             \
-    T contents;                                                                \
+    const T contents;                                                          \
     struct fcl_node_##name *next, *prev;                                       \
   } Node_##name;                                                               \
                                                                                \
@@ -262,10 +262,12 @@ static inline size_t lv_length(const void* head) {
     *alctr_ptr = a;                                                            \
                                                                                \
     Node_##name* self = (Node_##name *)(alctr_ptr + 1);                        \
-    self->contents = LV_DEFAULT_CONTENT(T);                                    \
-    self->next = self;                                                         \
-    self->prev = self;                                                         \
-                                                                               \
+    Node_##name temp = (Node_##name) {                                         \
+      .contents = LV_DEFAULT_CONTENT(T),                                       \
+      .next = self,                                                            \
+      .prev = self,                                                            \
+    };                                                                         \
+    memcpy(self, &temp, sizeof(Node_##name));                                  \
     return self;                                                               \
   }                                                                            \
                                                                                \
@@ -283,24 +285,25 @@ static inline size_t lv_length(const void* head) {
     fcl_nullguard(head, "NULL pointer", NULL);                                 \
                                                                                \
     const Allocator* a = __lvI_alctr(head);                                    \
-    Node_##name* new_node =                                                    \
+    Node_##name* new_ptr =                                                     \
         (Node_##name *)a->alloc(a, sizeof(Node_##name));                       \
+    fcl_nullguard(new_ptr, "allocation failed", NULL);                         \
                                                                                \
-    fcl_nullguard(new_node, "allocation failed", NULL);                        \
+    Node_##name new_node = (Node_##name){ .contents = contents };              \
+    memcpy(new_ptr, &new_node, sizeof(Node_##name));                           \
                                                                                \
-    new_node->contents = contents;                                             \
-    new_node->next = head;                                                     \
+    new_ptr->next = head;                                                      \
                                                                                \
     Node_##name* last_node = head->prev;                                       \
-    last_node->next = new_node;                                                \
-    new_node->prev = last_node;                                                \
+    last_node->next = new_ptr;                                                 \
+    new_ptr->prev = last_node;                                                 \
                                                                                \
-    head->prev = new_node;                                                     \
+    head->prev = new_ptr;                                                      \
                                                                                \
     size_t* size = __lvI_size_ptr(head);                                       \
     (*size)++;                                                                 \
                                                                                \
-    return new_node;                                                           \
+    return new_ptr;                                                            \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -400,10 +403,11 @@ static inline size_t lv_length(const void* head) {
       return LV_OK;                                                            \
     }                                                                          \
                                                                                \
-    Node_##name* to_insert =                                                   \
+    Node_##name* insert_ptr =                                                  \
         (Node_##name *)a->alloc(a, sizeof(Node_##name));                       \
-    fcl_nullguard(to_insert, "allocation failed", LV_FAIL);                    \
-    to_insert->contents = contents;                                            \
+    fcl_nullguard(insert_ptr, "allocation failed", LV_FAIL);                   \
+    Node_##name temp = (Node_##name){ .contents = contents };                  \
+    memcpy(insert_ptr, &temp, sizeof(Node_##name));                            \
                                                                                \
     Node_##name* found = lvH_step_to_##name(head, index);                      \
     fcl_nullguard(                                                             \
@@ -412,10 +416,10 @@ static inline size_t lv_length(const void* head) {
         LV_FAIL                                                                \
     );                                                                         \
                                                                                \
-    to_insert->next = found;                                                   \
-    to_insert->prev = found->prev;                                             \
-    found->prev->next = to_insert;                                             \
-    found->prev = to_insert;                                                   \
+    insert_ptr->next = found;                                                  \
+    insert_ptr->prev = found->prev;                                            \
+    found->prev->next = insert_ptr;                                            \
+    found->prev = insert_ptr;                                                  \
                                                                                \
     size_t* size = __lvI_size_ptr(head);                                       \
     (*size)++;                                                                 \
