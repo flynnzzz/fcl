@@ -25,7 +25,7 @@ of single-header, embeddable C utility modules.
 
 Use a short module prefix (lowercase) for everything in the module:
 `ar` (arena), `av` (arrayview), `lv` (listview), `opt` (optional), `str`
-(stringtype).
+(strtype).
 
 | Category | Pattern | Examples |
 |---|---|---|

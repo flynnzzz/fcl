@@ -17,13 +17,13 @@ LOGFILE := $(LOGDIR)/debug.log
 
 # --- Targets ---
 
-APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview stringtype)
+APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview strtype)
 TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge lv_test)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test al-test ar-test arrayview arena optional listview stringtype
+.PHONY: all clean test al-test ar-test arrayview arena optional listview strtype
 
 all: $(APP_TARGETS) $(TEST_TARGETS)
 

@@ -22,5 +22,6 @@ int main() {
 
   ar_print(G_arena);
   str_println(str);
+
   return 0;
 }
