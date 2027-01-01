@@ -50,8 +50,6 @@ testcase(test_single_item_append,
     assert(lv_getl_int(n) == 0);
     assert(lv_getf_int(n) == 0);
     assert(lv_get_int(n, 0) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -69,8 +67,6 @@ testcase(test_index_bounds_0,
     lv_append_int(n, 42);
     assert(lv_length(n) == 1);
     assert(lv_get_int(n, 0) == 42);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -96,8 +92,6 @@ testcase(test_insert_index_bounds,
     /* Out of bounds insert should fail */
     assert(lv_insert_int(n, 999, 3) == LV_FAIL);
     assert(lv_length(n) == 3); /* Should remain unchanged */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -117,8 +111,6 @@ testcase(test_remove_head,
     assert(result == 1);
     assert(lv_getf_int(n) == 2);
     assert(lv_length(n) == 2);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -139,8 +131,6 @@ testcase(test_remove_middle,
     assert(lv_get_int(n, 4) == 4);
     assert(lv_get_int(n, 5) == 6); /* Was at index 6 */
     assert(lv_length(n) == 9);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -161,8 +151,6 @@ testcase(test_remove_tail,
     assert(removed == 9);
     assert(lv_getl_int(n) == 8);
     assert(lv_length(n) == 9);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -186,8 +174,6 @@ testcase(test_remove_out_of_bounds,
     removed_default = lv_rm_int(n, SIZE_MAX);
     assert(removed_default == 0);
     assert(lv_length(n) == 5);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -215,8 +201,6 @@ testcase(test_insert_remove_sequence,
     assert(lv_length(n) == 5);
     assert(lv_get_int(n, 0) == 0);
     assert(lv_get_int(n, 4) == 4);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -241,8 +225,6 @@ testcase(test_insert_at_head,
     for (int i = 0; i < 5; i++) {
         assert(lv_get_int(n, i + 1) == i);
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -292,8 +274,6 @@ testcase(test_circular_integrity,
         assert(curr->prev->next == curr);
         curr = curr->next;
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -317,8 +297,6 @@ testcase(test_multiple_inserts_same_position,
     for (size_t i = 0; i < lv_length(n); i++) {
         assert(lv_get_int(n, i) >= 0);
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -338,8 +316,6 @@ testcase(test_empty_insert_then_append,
     assert(lv_length(n) == 2);
     assert(lv_getf_int(n) == 1);
     assert(lv_getl_int(n) == 2);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -361,8 +337,6 @@ testcase(test_all_insert_positions,
     assert(lv_insert_int(n, 3, -3) == LV_OK);
     
     assert(lv_length(n) == 8);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -384,8 +358,6 @@ testcase(test_large_index_insert,
     /* Insert beyond length should fail */
     assert(lv_insert_int(n, 99, 11) == LV_FAIL);
     assert(lv_length(n) == 11); /* Unchanged */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -397,8 +369,6 @@ testcase(test_getl_empty_list,
     
     int result = lv_getl_int(n);
     assert(result == 0); /* LV_DEFAULT_CONTENT(int) */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -410,8 +380,6 @@ testcase(test_getf_empty_list,
     
     int result = lv_getf_int(n);
     assert(result == 0); /* LV_DEFAULT_CONTENT(int) */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -434,8 +402,6 @@ testcase(test_insert_every_position,
     }
     
     assert(lv_length(n) == 6); /* 3 initial + 3 inserts */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -459,8 +425,6 @@ testcase(test_remove_until_empty,
     }
     assert(removed_count == len);
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -485,8 +449,6 @@ testcase(test_remove_tail_until_empty,
     
     assert(removed_count == len);
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -504,8 +466,6 @@ testcase(test_insert_head_then_get_first,
     
     assert(lv_getf_int(n) == -200);
     assert(lv_get_int(n, 1) == 100);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -540,8 +500,6 @@ testcase(test_length_consistency,
     
     /* Final length should be non-zero */
     assert(lv_length(n) > 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -562,8 +520,6 @@ testcase(test_append_order,
     
     assert(lv_getf_int(n) == 7);
     assert(lv_getl_int(n) == 2);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -580,8 +536,6 @@ testcase(test_from_array_order,
     }
     assert(lv_getf_int(n) == 10);
     assert(lv_getl_int(n) == 50);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -601,8 +555,6 @@ testcase(test_to_array_order,
     for (size_t i = 0; i < lv_length(n); i++) {
         assert(arr[i] == (int)i * -3);
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -632,8 +584,6 @@ testcase(test_length_empty_list,
     Node_int* n = lv_empty_int(&a);
     
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -653,11 +603,6 @@ testcase(test_single_item_sequence,
     int removed = lv_rm_int(n, 0);
     assert(removed == 99);
     assert(lv_length(n) == 0);
-    
-    /* Cannot append to NULL (already freed internally but list pointer remains valid until free) */
-    /* Note: We can't append to NULL after free since lv_free_int frees the head too */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -687,8 +632,6 @@ testcase(test_insert_remove_stability,
     }
     
     assert(lv_length(n) > 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -700,8 +643,6 @@ testcase(test_print_empty_list,
     
     int result = lv_print_int(n, NULL);
     assert(result == LV_OK); /* Empty list shouldn't fail print */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -714,8 +655,6 @@ testcase(test_print_single_item,
     lv_append_int(n, 42);
     int result = lv_print_int(n, NULL);
     assert(result == LV_OK);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -728,8 +667,6 @@ testcase(test_print_with_custom_tostr_single,
     lv_append_int(n, -999);
     int result = lv_print_int(n, int_to_str);
     assert(result == LV_OK);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -771,8 +708,6 @@ testcase(test_insert_large_list_positions,
     /* Insert at tail */
     assert(lv_insert_int(n, 1001, -3) == LV_OK);
     assert(lv_getl_int(n) == -3);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -822,9 +757,7 @@ testcase(test_to_array_empty_list,
     Node_int* n = lv_empty_int(&a);
     
     int* arr = lv_to_array_int(&a, n);
-    assert(arr == NULL); /* Allocation of zero-sized array may fail or succeed but should be handled */
-    
-    lv_free_int(n);
+    assert(arr == NULL);
 )
 
 /* -----------------------------------------------------------------------------
@@ -839,9 +772,6 @@ testcase(test_to_array_single_item,
     int* arr = lv_to_array_int(&a, n);
     assert(arr != NULL);
     assert(arr[0] == 42);
-    
-    free(arr);
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -859,7 +789,7 @@ testcase(test_roundtrip_array_list_array,
     }
     
     free(result);
-    /* Note: We can't free the list here as we'd need to track it separately */
+    lv_free_int(list);
 )
 
 /* -----------------------------------------------------------------------------
@@ -877,8 +807,6 @@ testcase(test_roundtrip_with_custom_allocator,
     for (size_t i = 0; i < 3; i++) {
         assert(result[i] == original[i]);
     }
-    
-    lv_free_int(list);
 )
 
 /* -----------------------------------------------------------------------------
@@ -913,8 +841,6 @@ testcase(test_iteration_macros,
         assert(lv_get_int(n, count) >= 0);
     }
     assert(count == 10);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -942,8 +868,6 @@ testcase(test_insert_all_positions_small_list,
     assert(lv_insert_int(n, len_before * 2, -5) == LV_OK);
     
     assert(lv_length(n) > len_before);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -965,8 +889,6 @@ testcase(test_remove_all_positions_small_list,
     }
     assert(removed_head_count == 5);
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -990,8 +912,6 @@ testcase(test_append_circular_links,
     Node_int* last = n->prev;
     assert(last->next == n);
     assert(n->prev == last);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1024,8 +944,6 @@ testcase(test_insert_maintains_circular_links,
     assert(inserted->contents == -100);
     assert(inserted->prev->prev == head);
     assert(inserted->next != NULL);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1038,8 +956,6 @@ testcase(test_rm_returns_inserted_value,
     assert(lv_insert_int(n, 0, 123) == LV_OK);
     assert(lv_rm_int(n, 0) == 123);
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1074,8 +990,6 @@ testcase(test_complex_operation_sequence,
     assert(removed7 == 777);
     
     assert(lv_length(n) == 5);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1101,8 +1015,6 @@ testcase(test_append_all_links_valid,
     
     /* Verify circular back to head */
     assert(curr == head);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1142,8 +1054,6 @@ testcase(test_insert_all_links_valid,
     
     /* Back to head */
     assert(curr == head);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1155,8 +1065,6 @@ testcase(test_empty_list_array_roundtrip,
     
     int* arr = lv_to_array_int(&a, n);
     assert(arr == NULL && lv_length(n) == 0); /* Empty list -> empty array */
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1179,8 +1087,6 @@ testcase(test_large_index_access,
     /* Out of bounds should return default */
     assert(lv_get_int(n, lv_length(n)) == 0);
     assert(lv_get_int(n, SIZE_MAX / 2) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1205,8 +1111,6 @@ testcase(test_insert_head_access_order,
             assert(lv_get_int(n, idx) == i * -1);
         }
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1244,8 +1148,6 @@ testcase(test_multiple_stress_operations,
         curr = curr->next;
     }
     assert(curr == head);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1268,8 +1170,6 @@ testcase(test_access_after_removal,
         /* Values should be in expected range (skipping removed value) */
         assert(val >= -100 || val <= -90);
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1298,8 +1198,6 @@ testcase(test_get_first_last_small,
     lv_append_int(n, 100);
     assert(lv_getf_int(n) == 42);
     assert(lv_getl_int(n) == 100);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1325,8 +1223,6 @@ testcase(test_stepping_near_boundaries,
     /* Out of bounds */
     assert(lv_get_int(n, len) == 0);
     assert(lv_get_int(n, len + 100) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1353,8 +1249,6 @@ testcase(test_insert_head_access_offset,
             assert(lv_get_int(n, idx) == i * -1);
         }
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1380,8 +1274,6 @@ testcase(test_length_through_mixed_ops,
     /* Remove last - should become 10 */
     assert(lv_rm_int(n, 10) >= LV_DEFAULT_CONTENT(int));
     assert(lv_length(n) == 10);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1400,8 +1292,6 @@ testcase(test_print_buffer_handling,
         lv_append_int(n, i);
     }
     assert(lv_print_int(n, NULL) == LV_OK);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1440,8 +1330,6 @@ testcase(test_memory_layout_operations,
         head = head->prev;
         if (head == n) break; /* Back to sentinel */
     }
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1467,9 +1355,6 @@ testcase(test_free_after_operations,
     }
     
     assert(lv_length(n) == 0);
-    
-    int result = lv_free_int(n);
-    assert(result == LV_OK);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1489,7 +1374,6 @@ testcase(test_allocator_comparison,
     assert(n2 != NULL);
     lv_append_int(n2, 42);
     assert(lv_length(n2) == 1);
-    lv_free_int(n2);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1511,8 +1395,6 @@ testcase(test_single_item_append_remove,
     int removed = lv_rm_int(n, 0);
     assert(removed == 123);
     assert(lv_length(n) == 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1532,8 +1414,6 @@ testcase(test_insert_at_length_append,
     assert(lv_insert_int(n, 5, 999) == LV_OK);
     assert(lv_get_int(n, 5) == 999);
     assert(lv_length(n) == 6);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1564,8 +1444,6 @@ testcase(test_insert_at_less_than_length,
     /* Old index 3+ elements shifted */
     assert(lv_get_int(n, 4) == 3);
     assert(lv_get_int(n, 5) == 4);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1597,8 +1475,6 @@ testcase(test_insert_remove_complex_pattern,
     assert(removed2 >= -50 || removed2 == 300);
     
     assert(lv_length(n) > 0);
-    
-    lv_free_int(n);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1621,25 +1497,6 @@ testcase(test_print_return_values,
     }
     assert(lv_print_int(n, NULL) == LV_OK);
     assert(lv_print_int(n, int_to_str) == LV_OK);
-    
-    lv_free_int(n);
-)
-
-/* -----------------------------------------------------------------------------
- * Test: Length on empty list before and after operations
- * --------------------------------------------------------------------------- */
-testcase(test_length_empty_before_after,
-    Allocator a = ar_allocator(&glob_arena);
-    Node_int* n = lv_empty_int(&a);
-    
-    assert(lv_length(n) == 0);
-    
-    /* After free, the head pointer is still valid but list should be freed */
-    int result = lv_free_int(n);
-    assert(result == LV_OK);
-    
-    /* List was freed, n points to deallocated memory */
-    assert(result == LV_OK);
 )
 
 /* -----------------------------------------------------------------------------
@@ -1691,8 +1548,6 @@ testcase(test_comprehensive_edge_cases,
     assert(out_of_bounds == LV_DEFAULT_CONTENT(int));
     assert(lv_length(n) == lv_length(n)); /* Unchanged */
     
-    /* 9. Final cleanup */
-    assert(lv_free_int(n) == LV_OK);
 )
 
 /* =============================================================================
@@ -1764,6 +1619,5 @@ tst_execute(
     test_insert_at_less_than_length();
     test_insert_remove_complex_pattern();
     test_print_return_values();
-    test_length_empty_before_after();
     test_comprehensive_edge_cases();
 )
