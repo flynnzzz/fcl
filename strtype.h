@@ -136,7 +136,7 @@ static Allocator strH_default_allocator = {
 };
 
 typedef struct fcl_str {
-  char *cstring;
+  const char *cstring;
   size_t length;
   const Allocator *allocator;
 } String;
@@ -161,8 +161,7 @@ static inline String *str_new(
     const char* res_str) {
   fcl_nullguard(res_str, "NULL pointer", NULL);
   String *str = __strI_empty(allocator, strlen(res_str));
-  memcpy(str->cstring, res_str, str->length + 1);
-  str->cstring[str->length] = '\0';
+  memcpy((char*)str->cstring, res_str, str->length + 1);
 
   return str;
 }
@@ -172,8 +171,7 @@ static inline String *str_cp(
     const String* str) {
   fcl_nullguard(str, "NULL pointer", NULL);
   String* cpy = __strI_empty(allocator, str->length);
-  memcpy(cpy->cstring, str->cstring, str->length + 1);
-  cpy->cstring[cpy->length] = '\0';
+  memcpy((char*)cpy->cstring, str->cstring, str->length + 1);
 
   return cpy;
 }
@@ -191,9 +189,8 @@ static inline String *str_cat(
   String* res = __strI_empty(allocator, tot_len);
   fcl_nullguard(res, "string allocation failed", NULL);
 
-  memcpy(res->cstring, dest->cstring, dest->length);
-  memcpy(res->cstring + dest->length, src->cstring, src->length);
-  res->cstring[res->length] = '\0';
+  memcpy((char*)res->cstring, dest->cstring, dest->length);
+  memcpy((char*)res->cstring + dest->length, src->cstring, src->length);
 
   return res;
 }
@@ -212,9 +209,8 @@ static inline String *str_ccat(
   String* res = __strI_empty(allocator, tot_len);
   fcl_nullguard(res, "string allocation failed", NULL);
 
-  memcpy(res->cstring, dest->cstring, dest->length);
-  memcpy(res->cstring + dest->length, src, src_length);
-  res->cstring[res->length] = '\0';
+  memcpy((char*)res->cstring, dest->cstring, dest->length);
+  memcpy((char*)res->cstring + dest->length, src, src_length);
 
   return res;
 }
@@ -223,7 +219,7 @@ static inline int str_free(String *str) {
   const Allocator* alctr = str->allocator;
 
   int err;
-  err = alctr->free(alctr, str->cstring); 
+  err = alctr->free(alctr, (char*)str->cstring); 
   err = alctr->free(alctr, str); 
 
   return err;
@@ -261,22 +257,22 @@ static String* str_replace(
   String* res = __strI_empty(allocator, final_len);
   fcl_nullguard(res, "string allocation failed", NULL);
 
-  char *dst = res->cstring;
+  const char *dst = res->cstring;
   const char *cur = src->cstring;
   const char *match;
 
   while ((match = strstr(cur, old_str)) != NULL) {
     size_t prefix = (size_t)(match - cur);
-    memcpy(dst, cur, prefix);
+    memcpy((char*)dst, cur, prefix);
     dst += prefix;
 
-    memcpy(dst, new_str, new_len);
+    memcpy((char*)dst, new_str, new_len);
     dst += new_len;
 
     cur = match + old_len;
   }
 
-  strcpy(dst, cur);
+  strcpy((char*)dst, cur);
 
   return res;
 }
