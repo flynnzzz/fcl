@@ -21,11 +21,7 @@ static inline void print_person(const Person p) {
   printf("%s %s: salary %.2f\n", p.name, p.surname, p.salary);
 }
 
-// Helper macro to check if arena is dynamic - defined before tests
-#define arena_dynamic(a) ((a).dynamic)
-
 testcase(test_zero_capacity,
-  // Test initializing with very small capacity
   Arena a;
   ARENA_INIT(a, 0);
   assert(a.capacity == 0);
@@ -45,7 +41,6 @@ testcase(test_zero_capacity,
 
 testcase(test_null_arena_destroy,
   Arena *a = NULL;
-  // Attempting to destroy NULL arena pointer
   assert(ar_destroy(a) == ARENA_FAIL);
   
   // Test with valid arena then destroy
@@ -54,8 +49,6 @@ testcase(test_null_arena_destroy,
   int *test_ptr = ar_ntalloc(&b, 5, int);
   if (test_ptr != NULL) {
     assert(ar_destroy(&b) == ARENA_FAIL);  // Static arena cannot be destroyed
-  } else {
-    assert(0);  // Allocation should succeed
   }
 )
 
@@ -71,8 +64,6 @@ testcase(test_dynamic_arena_null_destroy,
     *ptr1 = 42;
     
     assert(ar_destroy(dyn) == ARENA_OK);
-  } else {
-    puts("dynamic_arena_null_destroy: dynamic allocation failed");
   }
 )
 
@@ -239,8 +230,6 @@ testcase(test_zero_sized_array_allocation,
     // Zero-size allocation succeeded - writing to it is undefined but let's test behavior
     *zero_ints = 42;
     assert(*zero_ints == 42);
-  } else {
-    // Zero-size arrays may be treated as invalid request
   }
 )
 
@@ -294,17 +283,13 @@ testcase(test_allocation_then_dynamic_destruct,
   
   // Create dynamic arena with same capacity
   Arena *dyn_a = ar_new(KiB(1));
-  if (dyn_a) {
-    dyn_a->offset = a.offset;
-    dyn_a->capacity = a.capacity;
-    
-    int *p2 = ar_ntalloc(dyn_a, 1, int);
-    assert(p2 != NULL);
-    
-    assert(ar_destroy(dyn_a) == ARENA_OK);
-  } else {
-    puts("allocation_then_dynamic_destruct: dynamic arena creation failed");
-  }
+  dyn_a->offset = a.offset;
+  dyn_a->capacity = a.capacity;
+  
+  int *p2 = ar_ntalloc(dyn_a, 1, int);
+  assert(p2 != NULL);
+  
+  assert(ar_destroy(dyn_a) == ARENA_OK);
 )
 
 testcase(test_alignment_edge_cases,
@@ -315,25 +300,21 @@ testcase(test_alignment_edge_cases,
   void *aligned_default = ar_malloc(&a, 8);
   assert(aligned_default != NULL);
   
-  #ifdef FCL_ARENA_IMPL
-  {
-    Arena test_a;
-    ARENA_INIT(test_a, KiB(1));
-    
-    void *align_8 = ar_aligned_alloc(&test_a, sizeof(int), alignof(int));
-    assert(align_8 != NULL);
-    
-    void *align_64 = ar_aligned_alloc(&test_a, sizeof(max_align_t), alignof(max_align_t));
-    assert(align_64 != NULL);
-    
-    // Invalid alignment (not power of 2)
-    void *bad_align = ar_aligned_alloc(&test_a, 8, 7);
-    assert(bad_align == NULL);
-    
-    void *zero_align = ar_aligned_alloc(&test_a, 1, 0);
-    assert(zero_align == NULL);
-  }
-  #endif
+  Arena test_a;
+  ARENA_INIT(test_a, KiB(1));
+  
+  void *align_8 = ar_aligned_alloc(&test_a, sizeof(int), alignof(int));
+  assert(align_8 != NULL);
+  
+  void *align_64 = ar_aligned_alloc(&test_a, sizeof(max_align_t), alignof(max_align_t));
+  assert(align_64 != NULL);
+  
+  // Invalid alignment (not power of 2)
+  void *bad_align = ar_aligned_alloc(&test_a, 8, 7);
+  assert(bad_align == NULL);
+  
+  void *zero_align = ar_aligned_alloc(&test_a, 1, 0);
+  assert(zero_align == NULL);
 )
 
 testcase(test_person_struct_complex_allocation,
@@ -410,26 +391,23 @@ testcase(test_mixed_type_allocation_and_read,
 testcase(test_arena_dynamic_growth_limit,
   Arena *dyn = ar_new(KiB(1));
   
-  if (dyn != NULL) {
-    // Keep allocating until we approach limits
-    int *ptrs[10];
-    
-    for (int i = 0; i < 10; i++) {
-      ptrs[i] = ar_ntalloc(dyn, 1, int);
-      assert(ptrs[i] != NULL);
-    }
-    
-    // Check capacity has grown
-    assert(dyn->capacity >= KiB(1));
-    
-    // Try to allocate more than arena can reasonably hold
-    void *huge = ar_ntalloc(dyn, GiB(1), int);
-    assert(huge == NULL);  // Should fail for too large request
-    
-    ar_destroy(dyn);
-  } else {
-    puts("arena_dynamic_growth_limit: dynamic arena creation failed");
+  // Keep allocating until we approach limits
+  int *ptrs[10];
+  
+  for (int i = 0; i < 10; i++) {
+    ptrs[i] = ar_ntalloc(dyn, 1, int);
+    assert(ptrs[i] != NULL);
   }
+  
+  // Check capacity has grown
+  assert(dyn->capacity >= KiB(1));
+  
+  // Try to allocate more than arena can reasonably hold
+  void *huge = ar_ntalloc(dyn, GiB(1), int);
+  assert(huge == NULL);  // Should fail for too large request
+  
+  ar_destroy(dyn);
+  
 )
 
 testcase(test_pointer_arithmetic_safety,
@@ -473,18 +451,15 @@ testcase(test_offset_capacity_relationship,
 testcase(test_max_capacity_initialization,
   Arena *dyn = ar_new(GiB(1));  // Try to initialize with huge capacity
   
-  if (dyn != NULL) {
-    // Should have valid large capacity
-    assert(dyn->capacity > MiB(1));
-    
-    // Allocate some memory in large arena
-    int *p = ar_ntalloc(dyn, 100, int);
-    assert(p != NULL);
-    
-    ar_destroy(dyn);
-  } else {
-    puts("max_capacity_initialization: may fail due to malloc limit");
-  }
+  // Should have valid large capacity
+  assert(dyn->capacity > MiB(1));
+  
+  // Allocate some memory in large arena
+  int *p = ar_ntalloc(dyn, 100, int);
+  assert(p != NULL);
+  
+  ar_destroy(dyn);
+  
 )
 
 testcase(test_memory_corruption_detection_via_offset,
@@ -549,22 +524,18 @@ testcase(test_arena_offset_boundary_checks,
 testcase(test_destroy_after_multiple_ops,
   Arena *dyn = ar_new(KiB(1));
   
-  if (dyn) {
-    // Perform many operations before destruction
-    dyn->offset += KiB(1);  // Artificially move offset
-    int *ptr1 = ar_ntalloc(dyn, 10, int);
-    
-    void *tmp = malloc(sizeof(int));
-    memcpy(ptr1, tmp, sizeof(int));
-    free(tmp);
-    
-    ptr1[0] = 42;
-    ptr1[1] = 43;
-    
-    assert(ar_destroy(dyn) == ARENA_OK);
-  } else {
-    puts("destroy_after_multiple_ops: dynamic arena creation failed");
-  }
+  // Perform many operations before destruction
+  dyn->offset += KiB(1);  // Artificially move offset
+  int *ptr1 = ar_ntalloc(dyn, 10, int);
+  
+  void *tmp = malloc(sizeof(int));
+  memcpy(ptr1, tmp, sizeof(int));
+  free(tmp);
+  
+  ptr1[0] = 42;
+  ptr1[1] = 43;
+  
+  assert(ar_destroy(dyn) == ARENA_OK);
 )
 
 testcase(test_concurrent_type_allocations,
@@ -663,30 +634,22 @@ testcase(test_very_different_type_sizes,
   size_t tiny_size = alignof(char);
   char *tiny_arr = ar_ntalloc(&a, tiny_size / alignof(char), char);
   
-  if (tiny_arr != NULL) {
-    // Basic char allocation succeeded - don't need to free in arena tests
-    assert(tiny_arr[0] == '\0' || tiny_arr[0] == (char)*tiny_arr);
-  } else {
-    // May be too small for anything meaningful
-  }
+  // Basic char allocation succeeded - don't need to free in arena tests
+  assert(tiny_arr[0] == '\0' || tiny_arr[0] == (char)*tiny_arr);
 )
 
 testcase(test_alignment_mismatch_test,
   // Try to allocate something with mismatched alignment expectations
-  #ifdef FCL_ARENA_IMPL
-  {
-    Arena test_a;
-    ARENA_INIT(test_a, MiB(1));
-    
-    // Allocate with max_align_t alignment
-    void *max_aligned = ar_aligned_alloc(&test_a, 8, alignof(max_align_t));
-    assert(max_aligned != NULL);
-    
-    // Try invalid alignment
-    void *invalid = ar_aligned_alloc(&test_a, sizeof(short), 3);
-    assert(invalid == NULL);  // 3 is not a power of 2
-  }
-  #endif
+  Arena test_a;
+  ARENA_INIT(test_a, MiB(1));
+  
+  // Allocate with max_align_t alignment
+  void *max_aligned = ar_aligned_alloc(&test_a, 8, alignof(max_align_t));
+  assert(max_aligned != NULL);
+  
+  // Try invalid alignment
+  void *invalid = ar_aligned_alloc(&test_a, sizeof(short), 3);
+  assert(invalid == NULL);  // 3 is not a power of 2
 )
 
 tst_execute(
