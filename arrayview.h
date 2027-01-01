@@ -83,17 +83,6 @@ typedef struct fcl_av_head {
 } av_head;
 
 /*
- * Simply returns error `code` if `AL_ENABLE_TESTS` is defined, else aborts
- * the program.
- */
-static inline int avH_fail(int code) {
-#ifndef AL_ENABLE_TESTS
-  exit(EXIT_FAILURE);
-#endif
-  return code;
-}
-
-/*
  * Returns the current length of an arrayview, `ARRAYVIEW_SIZEFAIL` in case of failure.
  */
 static inline size_t av_length(const void *array) {
@@ -190,7 +179,8 @@ static inline void avH_set(void *array, int c, size_t start, size_t end,
         (av_head *)realloc(head, sizeof(av_head) + sizeof(T) * capacity);      \
     if (!new_head) {                                                           \
       fcl_log("Reallocation failed");                                          \
-      return avH_fail(ARRAYVIEW_FAIL);                                         \
+      free(head);                                                              \
+      return ARRAYVIEW_FAIL;                                                   \
     }                                                                          \
                                                                                \
     new_head->capacity = capacity;                                             \
