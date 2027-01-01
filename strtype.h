@@ -158,11 +158,11 @@ static String* __strI_empty(const Allocator* allocator, size_t length) {
 
 static inline String *str_new(
     const Allocator *allocator,
-    const char* cstr) {
-  fcl_nullguard(cstr, "NULL pointer", NULL);
-  String *str = __strI_empty(allocator, strlen(cstr));
-  memcpy(str->cstring, cstr, str->length + 1);
-  fcl_nullguard(cstr, "memory copy failed", NULL);
+    const char* res_str) {
+  fcl_nullguard(res_str, "NULL pointer", NULL);
+  String *str = __strI_empty(allocator, strlen(res_str));
+  memcpy(str->cstring, res_str, str->length + 1);
+  fcl_nullguard(res_str, "memory copy failed", NULL);
   str->cstring[str->length] = '\0';
 
   return str;
@@ -232,5 +232,57 @@ static inline int str_free(String *str) {
 }
 
 static inline int str_println(const String* str) { return puts(str->cstring); }
+
+static String* str_replace(
+    const Allocator* allocator,
+    const String* src,
+    const char* old_str,
+    const char* new_str) {
+  size_t old_len = strlen(old_str), new_len = strlen(new_str);
+  if (!src->length | !old_len | !new_len) {
+    return str_cp(src->allocator, src);
+  }
+
+  char *matches[1000];
+  size_t occurences = 0; 
+
+  char *match;
+  char *haysack = src->cstring;
+  while ((match = strstr(haysack, old_str)) != NULL) {
+    matches[occurences] = match;
+    size_t skip = (size_t)(match - haysack);
+    haysack += skip + old_len;
+    occurences++;
+  }
+
+  if (occurences == 0)
+    return str_cp(src->allocator, src);
+
+  size_t final_size =
+      src->length + (new_len - old_len) * occurences;
+
+  String* res = __strI_empty(allocator, final_size);
+  fcl_nullguard(res, "allocation failed", NULL);
+
+  char *src_str = src->cstring;
+  char *res_str = res->cstring;
+
+  for (size_t i = 0; i < occurences; i++) {
+    match = matches[i];
+
+    size_t dist = (size_t)(match - src_str);
+    memcpy(res_str, src_str, dist);
+    res_str += dist;
+    memcpy(res_str, new_str, new_len);
+    res_str += new_len;
+    src_str = match + old_len;
+  }
+
+  char* remaining = match + old_len;
+  memcpy(res_str, remaining, strlen(remaining));
+  res_str[final_size] = '\0';
+
+  return res;
+}
 
 #endif // FCL_STRTYPE_H

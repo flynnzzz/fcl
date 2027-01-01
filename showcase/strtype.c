@@ -3,7 +3,7 @@
 #include "../arena.h"
 #include <stddef.h>
 
-ARENA_GLOB_INIT(G_arena, KiB(1) >> 1);
+ARENA_GLOB_INIT(G_arena, KiB(1));
 
 int main() {
   Allocator alctr = ar_allocator(&G_arena);
@@ -20,7 +20,8 @@ int main() {
     "Together, they climbed the hill to watch the stars appear."
  );
 
-  ar_print(G_arena);
+  str = str_replace(&alctr, str, " ", "\t");
+
   str_println(str);
 
   return 0;
