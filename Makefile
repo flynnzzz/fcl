@@ -17,13 +17,13 @@ LOGFILE := $(LOGDIR)/debug.log
 
 # --- Targets ---
 
-APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview)
+APP_TARGETS  := $(addprefix $(BINDIR)/,arrayview arena optional listview stringtype)
 TEST_TARGETS := $(addprefix $(BINDIR)/,av_test_int av_test_person ar_test ar_test_edge lv_test)
 
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $<
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test av-test ar-test lv-test arrayview arena optional
+.PHONY: all clean test al-test ar-test arrayview arena optional listview stringtype
 
 all: $(APP_TARGETS) $(TEST_TARGETS)
 
@@ -44,6 +44,9 @@ $(BINDIR)/optional: $(SHOWDIR)/optional.c $(SRCDIR)/arena.h | $(BINDIR)
 	$(COMPILE)
 
 $(BINDIR)/listview: $(SHOWDIR)/listview.c $(SRCDIR)/arena.h | $(BINDIR)
+	$(COMPILE)
+
+$(BINDIR)/strtype: $(SHOWDIR)/strtype.c $(SRCDIR)/arena.h | $(BINDIR)
 	$(COMPILE)
 
 # --- Test binaries ---
@@ -97,6 +100,9 @@ optional: $(BINDIR)/optional
 	./$<
 
 listview: $(BINDIR)/listview
+	./$<
+
+strtype: $(BINDIR)/strtype
 	./$<
 
 clean:
